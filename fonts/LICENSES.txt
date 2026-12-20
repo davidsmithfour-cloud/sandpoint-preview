@@ -1,0 +1,34 @@
+LICENSES.txt - self-hosted fonts for the Sandpoint Private Wealth draft site
+===========================================================================
+All fonts below are licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org), which permits free commercial use, embedding
+and self-hosting. The fonts may not be sold on their own. The files here are
+modified versions only in that they were subset to Latin and converted to WOFF2.
+
+In use since Dec 16, 2026 (Dave picked font option C):
+
+Source Serif 4 (headings h1-h3, step numbers, study figures)
+  Files: SourceSerif4.woff2, SourceSerif4-Italic.woff2 (variable: weight 200-900, optical size 8-60)
+  Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
+  Designer: Frank Grießhammer, Adobe. SIL OFL 1.1.
+  Source: google/fonts repository (ofl/sourceserif4), retrieved Dec 16, 2026.
+
+Atkinson Hyperlegible Next (body text, navigation, buttons, labels, forms, footer, questionnaire pages)
+  Files: AtkinsonNext.woff2, AtkinsonNext-Italic.woff2 (variable: weight 200-800)
+  Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+  Braille Institute of America / Google Fonts. SIL OFL 1.1.
+  Source: google/fonts repository (ofl/atkinsonhyperlegiblenext), retrieved Dec 16, 2026.
+
+Retired Dec 16, 2026: Albert Sans (previously used for everything). Moved out of the
+site to /workspace/font-apply/retired-albert-sans/ together with its earlier license note.
+Earlier retirements (Dec 14, 2026): Lato and Libre Caslon Text, in
+/workspace/archive/lineage-amg-2026-12-14/retired-live-fonts/.
+
+The header/footer logo is an SVG with outlined paths (Cormorant Garamond, SIL OFL 1.1);
+it does not load a font file.
+
+Source Serif 4 Arrows (added Dec 16, 2026)
+  Files: SourceSerif4-arrows.woff2, SourceSerif4-arrows-italic.woff2
+  Subsets of the Source Serif 4 files above, limited to the arrow characters U+2190 (←) and U+2192 (→),
+  so those arrows on text links render in Source Serif 4 instead of a system fallback font.
+  Same copyright and SIL OFL 1.1 license as Source Serif 4. The subset is a modified version under OFL terms.
