@@ -2201,3 +2201,40 @@ html.js .fan-anim .fan-static { display: none; }
 
 /* LS-35: contact confirmation avatar is circular */
 .conf-advisor-media img { border-radius: 50%; }
+
+/* ==========================================================================
+   LS-35 (Dec 23, 2026): Dave wants the three Option C options to read as
+   buttons: separate full-width rounded boxes with olive borders and gaps,
+   no divider lines. Same icons, labels, chevrons and links.
+   ========================================================================== */
+.hero-book .oc-list { border-top: 0; display: flex; flex-direction: column; gap: 11px; margin-bottom: 1.1rem; }
+.hero-book .oc-list li { border-bottom: 0; }
+.hero-book .oc-row {
+  min-height: 64px;
+  padding: 0.7rem 0.9rem 0.7rem 0.8rem;
+  border: 2px solid #3B4A2F;
+  border-radius: 10px;
+  background: #FFFFFF;
+  transition: background-color 0.15s ease, transform 0.08s ease;
+}
+.hero-book .oc-row:hover { background: #EEF2EA; }
+.hero-book .oc-row:active { background: #E3E9DD; transform: translateY(1px); }
+.hero-book .oc-row:focus-visible { outline: 3px solid #B5562F; outline-offset: 3px; }
+
+/* ==========================================================================
+   LS-35 (Dec 23, 2026): highlight the homepage 2-Minute Plan Check card in
+   bright lime #C8FF2E with dark ink text (mobile card + desktop button).
+   ========================================================================== */
+.m-plan-card,
+.m-plan-card:hover {
+  background: #C8FF2E;
+  border: 2px solid #1F2A1F;
+  color: #1F2A1F;
+  box-shadow: 0 4px 0 #6E9400, 0 0 0 6px rgba(200, 255, 46, 0.28);
+}
+.m-plan-card .m-plan-kicker,
+.m-plan-card .m-plan-title,
+.m-plan-card .m-plan-note { color: #1F2A1F; }
+.m-plan-card .m-plan-gauge svg path[stroke="#E3E7DF"] { stroke: rgba(31, 42, 31, 0.22); }
+.m-plan-card .m-plan-gauge svg path[stroke="#3B4A2F"] { stroke: #1F2A1F; }
+.hero--home .hh-explore .btn--neon { box-shadow: 0 4px 0 #6E9400, 0 0 0 6px rgba(200, 255, 46, 0.28); }
