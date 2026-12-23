@@ -33,8 +33,10 @@
   var ASSET_LABELS = {
     "under-500k": "Under $500k",
     "500k-1m": "$500k–$1M",
-    "1m-2m": "$1M–$2M",
-    "2m-5m": "$2M–$5M",
+    "1m-3m": "$1M–$3M",
+    "3m-5m": "$3M–$5M",
+    "1m-2m": "$1M–$2M", /* older Plan Check links */
+    "2m-5m": "$2M–$5M", /* older Plan Check links */
     "5m+": "$5M+",
     "1m-3m": "$1M–$3M",
     "3m-plus": "$3M+"

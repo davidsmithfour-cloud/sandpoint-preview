@@ -20,10 +20,13 @@
     retireYrs: null,    // numeric years until retirement (0 if already retired)
     timelineLabel: null,
     assets: null,       // numeric dollars
-    assetTier: null,    // "under-500k" | "500k-1m" | "1m-2m" | "2m-5m" | "5m+"
+    assetTier: null,    // "under-500k" | "500k-1m" | "1m-3m" | "3m-5m" | "5m+"
     assetLabel: null,
     spending: null,     // numeric annual dollars
     spendingLabel: null,
+    income: null,       // LS-35: annual earned income while working (null = skipped / not asked)
+    incomeDone: false,  // income step answered or skipped
+    incomeLabel: null,
     mix: "pretax",      // optional extracted mix ("pretax" | "balanced" | "roth-taxable")
     mixMentioned: false,
     priority: null,     // "taxes" | "lasting" | "goals" | "ss-medicare" | "legacy" | "custom"
@@ -35,13 +38,22 @@
     meetingFormat: "video"
   };
 
-  var ALL_STEPS = ["age", "timeline", "assets", "spending", "priority"];
+  var ALL_STEPS = ["age", "timeline", "assets", "spending", "income", "priority"];
+  /* LS-35: optional income step, only for people who are not yet retired. */
+  var INCOME_CHOICES = [
+    { label: "Under $150k",   mid: 120000 },
+    { label: "$150k–$300k",   mid: 225000 },
+    { label: "$300k–$500k",   mid: 400000 },
+    { label: "$500k+",        mid: 550000 }
+  ];
+  function incomeStepApplies() { return state.retireYrs !== null && state.retireYrs > 0; }
 
   function isAnswered(id) {
     if (id === "age") return state.age !== null;
     if (id === "timeline") return state.retireYrs !== null;
     if (id === "assets") return state.assets !== null;
     if (id === "spending") return state.spending !== null;
+    if (id === "income") return !incomeStepApplies() || state.incomeDone;
     if (id === "priority") return state.priority !== null;
     return false;
   }
@@ -58,6 +70,17 @@
     { label: "$200k–$400k", mid: 350000 },
     { label: "$400k+",      mid: 450000 }
   ];
+
+  /* LS-35 (Dec 23, 2026): the "After" (coordinated plan) view assumes spending toward the
+     LOWER end of the chosen range. "Before" keeps the near-top-of-range values above.
+     A custom typed spending amount is modeled about 10% lower in the After view. */
+  var SPENDING_AFTER_LOW = { 115000: 85000, 185000: 135000, 350000: 225000, 450000: 400000 };
+  function afterSpendingAmount() {
+    var s = state.spending;
+    if (!s) return null;
+    if (SPENDING_AFTER_LOW[s]) return SPENDING_AFTER_LOW[s];
+    return Math.round(s * 0.9 / 1000) * 1000;
+  }
 
   /* ---------- Top-Nav Summary Cards ---------- */
   var NAV_SUMMARIES = {
@@ -84,7 +107,7 @@
       tag: "Fee-only planning",
       points: [
         "Retirement income planning, multi-year Roth conversion strategy, and Social Security timing.",
-        "Tiered advisory fee: 0.75% up to $2M, 0.60% from $2M–$5M, 0.45% over $5M.",
+        "Tiered advisory fee: 0.75% up to $2M, 0.60% from $2M–$5M, 0.40% over $5M.",
         "Minimum $500,000 in assets under management."
       ]
     },
@@ -126,7 +149,7 @@
     } else if (a <= 5000000) {
       annualFee = 2000000 * 0.0075 + (a - 2000000) * 0.0060;
     } else {
-      annualFee = 2000000 * 0.0075 + 3000000 * 0.0060 + (a - 5000000) * 0.0045;
+      annualFee = 2000000 * 0.0075 + 3000000 * 0.0060 + (a - 5000000) * 0.0040;
     }
     var blended = annualFee / a;
     var pct = (blended * 100).toFixed(2) + "%";
@@ -134,7 +157,7 @@
       ? "Modeled net of 0.75% advisory fee"
       : a <= 5000000
         ? "Modeled net of " + pct + " blended fee (0.75% up to $2M, 0.60% above)"
-        : "Modeled net of " + pct + " blended fee (0.75% / 0.60% / 0.45% tiers)";
+        : "Modeled net of " + pct + " blended fee (0.75% / 0.60% / 0.40% tiers)";
     return { rate: blended, label: detail, pct: pct };
   }
 
@@ -150,8 +173,8 @@
   function tierForAssets(val) {
     if (val < 500000) return "under-500k";
     if (val < 1000000) return "500k-1m";
-    if (val < 2000000) return "1m-2m";
-    if (val < 5000000) return "2m-5m";
+    if (val < 3000000) return "1m-3m";
+    if (val < 5000000) return "3m-5m";
     return "5m+";
   }
 
@@ -314,7 +337,7 @@
     return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
   }
   function hashState() {
-    var s = [state.age || 60, state.retireYrs || 5, state.assetTier || "1m-2m", Math.round((state.spending || 100000) / 1000), state.mix, state.priority || "taxes"].join("|");
+    var s = [state.age || 60, state.retireYrs || 5, state.assetTier || "1m-3m", Math.round((state.spending || 100000) / 1000), state.mix, state.priority || "taxes"].join("|");
     var h = 2166136261;
     for (var i = 0; i < s.length; i++) {
       h ^= s.charCodeAt(i);
@@ -343,11 +366,23 @@
     var numPaths = 72;
     var rng = mulberry32(hashState() ^ (mode === "after" ? 0xA5A5A5A5 : 0x13579BDF));
     var startVal = state.assets || 1500000;
-    var rawSpend = state.spending || Math.round(startVal * 0.05);
+    var modeSpend = state.spending;
+    if (mode === "after" && state.spending) modeSpend = afterSpendingAmount();
+    var rawSpend = modeSpend || Math.round(startVal * 0.05);
     var drawRate = Math.max(0.035, Math.min(0.075, rawSpend / startVal));
     var preTaxPenalty = state.mix === "roth-taxable" ? 0.004 : 0.011;
     var feeInfo = calcFeeInfo(startVal);
     var paths = [];
+    // LS-35: if the user gave earned income, working years add income minus spending to savings
+    // (or withdraw the shortfall). Income grows with 2.5% inflation and stops at retirement.
+    // If skipped or not asked, keep the previous contribution assumption (fallback).
+    var useIncome = incomeStepApplies() && state.incomeDone && state.income > 0;
+    function workingFlow(y, fallback) {
+      if (!useIncome) return fallback;
+      var spendNow = (modeSpend || startVal * 0.05);
+      var g = Math.pow(1.025, y - 1);
+      return (state.income - spendNow) * g;
+    }
     var spendAtRet = [];   // each path's annual spending need in today's dollars, set at retirement
 
     for (var p = 0; p < numPaths; p++) {
@@ -366,10 +401,16 @@
           // Spending need in retirement-year dollars: their stated spending grown with inflation to retirement.
           // If that is well below what the portfolio could support, the illustration assumes spending rises
           // with wealth to at least 4.5% of the balance at retirement (capped at 7.5%), so drawdown is visible.
-          var stated = state.spending || startVal * 0.05;
+          var stated = modeSpend || startVal * 0.05;
+          if (mode === "after" && state.spending) {
+            // After view: keep the lower-end spending as stated (today's dollars, grown with
+            // inflation to retirement); no upward "spending rises with wealth" adjustment.
+            spendAtRet[p] = Math.max(stated, 0) * Math.pow(1.025, retireAt);
+          } else {
           var base = Math.max(stated, 0) * Math.pow(1.025, retireAt);
           var floorRate = base < val * 0.045 ? 0.045 : 0.03;
           spendAtRet[p] = Math.min(Math.max(base, val * floorRate), Math.max(val * 0.075, base));
+          }
         }
         var need = spendAtRet[p] || startVal * drawRate;
 
@@ -377,7 +418,7 @@
           sigma = accum ? 0.150 : 0.140;
           mu = 0.068 - (accum ? 0.006 : preTaxPenalty) + biasBefore;
           if (accum) {
-            flow = startVal * 0.08 * Math.pow(1.02, y - 1);
+            flow = workingFlow(y, startVal * 0.08 * Math.pow(1.02, y - 1));
           } else {
             var infl = Math.pow(1.025, retYear);
             var taxGross = state.mix === "pretax" ? 1.10 : 1.04;
@@ -390,7 +431,7 @@
           // so withdrawals visibly slow the climb instead of compounding unchecked to age 95.
           mu = 0.073 - feeInfo.rate - (accum ? 0.001 : 0.011) + biasAfter;
           if (accum) {
-            flow = startVal * 0.085 * Math.pow(1.02, y - 1);
+            flow = workingFlow(y, startVal * 0.085 * Math.pow(1.02, y - 1));
           } else {
             var infl2 = Math.pow(1.022, retYear);
             var ageNow = age0 + y;
@@ -425,12 +466,30 @@
 
     return {
       mode: mode, years: years, age0: age0, endAge: age0 + years, retireAt: retireAt,
-      startVal: startVal, maxVal: maxVal, paths: paths, median: median, p25: p25, p75: p75, feeInfo: feeInfo
+      startVal: startVal, maxVal: maxVal, paths: paths, median: median, p25: p25, p75: p75, feeInfo: feeInfo,
+      spendUsed: rawSpend, spendAtRet: spendAtRet
     };
   }
 
   /* ---------- Color Shift: Vibrant Green -> Warm Amber -> Vivid Red (#DC2626) ---------- */
   function lerp(a, b, t) { return a + (b - a) * t; }
+  /* LS-35 fan-chart palette: soft mint while healthy, sliding to soft coral as a path sinks. */
+  function fanPathColor(val, startVal, alpha, fails) {
+    var ratio = val / startVal;
+    var mint = [104, 200, 150], coral = [240, 128, 112], amber = [226, 176, 110];
+    var col;
+    if (!fails && ratio >= 0.5) col = mint;
+    else if (ratio >= 0.45) col = mint;
+    else if (ratio >= 0.22) {
+      var t = (0.45 - ratio) / 0.23;
+      col = [lerp(mint[0], amber[0], t), lerp(mint[1], amber[1], t), lerp(mint[2], amber[2], t)];
+    } else {
+      var t2 = Math.min(1, (0.22 - ratio) / 0.22);
+      col = [lerp(amber[0], coral[0], t2), lerp(amber[1], coral[1], t2), lerp(amber[2], coral[2], t2)];
+    }
+    return "rgba(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + "," + alpha + ")";
+  }
+
   function pathSegmentColor(val, startVal, alpha) {
     var ratio = val / startVal;
     var r, g, b;
@@ -458,7 +517,7 @@
       cancelAnimationFrame(activeAnim);
       activeAnim = null;
     }
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var rect = canvas.getBoundingClientRect();
     var W = Math.max(300, Math.round(rect.width || 600));
     var H = Math.max(230, Math.round(rect.height || 340));
@@ -467,10 +526,11 @@
     var ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    var padL = W < 380 ? 50 : 58;
-    var padR = 16;
-    var padT = 16;
-    var padB = 38;
+    var narrow = W < 400;
+    var padL = narrow ? 62 : 72;
+    var padR = narrow ? 10 : 16;
+    var padT = 14;
+    var padB = 36;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
     var years = sim.years;
@@ -487,57 +547,60 @@
       var zeroY = yAt(0);
 
       // Subtle horizontal hairlines + clean dollar Y-axis labels ($0, mid, top)
-      ctx.font = '600 13px "Atkinson Hyperlegible Next", sans-serif';
+      ctx.font = '500 13px "Atkinson Hyperlegible Next", sans-serif';
       ctx.textBaseline = "middle";
-      var ySteps = 3;
+      var ySteps = 4;
       for (var g = 0; g <= ySteps; g++) {
         var valTick = (sim.maxVal * g) / ySteps;
         var gy = yAt(valTick);
         if (g > 0) {
-          ctx.strokeStyle = "#EAEEEB";
+          ctx.strokeStyle = "#EEF1EE";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(padL, gy);
           ctx.lineTo(W - padR, gy);
           ctx.stroke();
         }
-        ctx.fillStyle = "#455A64";
+        ctx.fillStyle = "#A3ABA6";
         ctx.textAlign = "right";
         var lbl = g === 0 ? "$0" : (g === ySteps ? formatMoneyShort(valTick) + "+" : formatMoneyShort(valTick));
         ctx.fillText(lbl, padL - 8, gy);
       }
+
+      // "Portfolio Value" y-axis label
+      ctx.save();
+      ctx.translate(narrow ? 15 : 18, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = "#9AA3A0";
+      ctx.font = '500 13px "Atkinson Hyperlegible Next", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Portfolio Value", 0, 0);
+      ctx.restore();
 
       // Subtle retirement marker when accumulation comes first
       if (sim.retireAt > 0 && sim.retireAt < years) {
         var rx = xAt(sim.retireAt);
         ctx.save();
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = "rgba(2, 92, 104, 0.45)";
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "rgba(2, 92, 104, 0.22)";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(rx, padT + 2);
         ctx.lineTo(rx, zeroY);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#02495D";
-        ctx.font = '600 12px "Atkinson Hyperlegible Next", sans-serif';
+        ctx.fillStyle = "#8A9794";
+        ctx.font = '500 12px "Atkinson Hyperlegible Next", sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillText("Retire " + (startAge + sim.retireAt), Math.min(Math.max(rx, padL + 30), W - padR - 30), padT + 2);
         ctx.restore();
       }
 
-      // Subtle danger zone glow near $0
-      var dangerTop = yAt(sim.startVal * 0.22);
-      var dzGrad = ctx.createLinearGradient(0, dangerTop, 0, zeroY);
-      dzGrad.addColorStop(0, "rgba(220, 38, 38, 0)");
-      dzGrad.addColorStop(1, "rgba(220, 38, 38, 0.065)");
-      ctx.fillStyle = dzGrad;
-      ctx.fillRect(padL, dangerTop, plotW, zeroY - dangerTop);
-
-      // Axes
-      ctx.strokeStyle = "#9AA3AB";
-      ctx.lineWidth = 1.5;
+      // Axes: minimal light gray
+      ctx.strokeStyle = "#D5DAD6";
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padL, padT);
       ctx.lineTo(padL, zeroY);
@@ -545,8 +608,8 @@
       ctx.stroke();
 
       // X-axis Age ticks (spaced cleanly for both desktop and 390px/320px phones)
-      ctx.fillStyle = "#455A64";
-      ctx.font = '600 13px "Atkinson Hyperlegible Next", sans-serif';
+      ctx.fillStyle = "#A3ABA6";
+      ctx.font = '500 13px "Atkinson Hyperlegible Next", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       var nTicks = W < 420 ? 4 : 6;
@@ -557,7 +620,7 @@
         var tk = tickYears[tkI];
         var tx = xAt(tk);
         ctx.beginPath();
-        ctx.strokeStyle = "#9AA3AB";
+        ctx.strokeStyle = "#D5DAD6";
         ctx.moveTo(tx, zeroY);
         ctx.lineTo(tx, zeroY + 5);
         ctx.stroke();
@@ -580,10 +643,10 @@
           ctx.lineTo(xAt(gj), yAt(ghostBeforeSim.p25[gj]));
         }
         ctx.closePath();
-        ctx.fillStyle = "rgba(125, 139, 134, 0.09)";
+        ctx.fillStyle = "rgba(125, 139, 134, 0.05)";
         ctx.fill();
         ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = "rgba(100, 116, 112, 0.42)";
+        ctx.strokeStyle = "rgba(100, 116, 112, 0.26)";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         for (var ga = 0; ga <= maxYrInt; ga++) {
@@ -615,50 +678,52 @@
       }
       ctx.closePath();
       var bandGrad = ctx.createLinearGradient(0, padT, 0, zeroY);
-      if (sim.mode === "after") {
-        bandGrad.addColorStop(0, "rgba(22, 163, 74, 0.22)");
-        bandGrad.addColorStop(1, "rgba(34, 197, 94, 0.08)");
-      } else {
-        bandGrad.addColorStop(0, "rgba(34, 197, 94, 0.14)");
-        bandGrad.addColorStop(1, "rgba(34, 197, 94, 0.04)");
-      }
+      bandGrad.addColorStop(0, "rgba(96, 206, 150, 0.42)");
+      bandGrad.addColorStop(1, "rgba(130, 218, 172, 0.26)");
       ctx.fillStyle = bandGrad;
       ctx.fill();
 
-      // Smooth cubic-bezier organic Monte Carlo paths with green -> amber -> red transition
+      // LS-35: many thin, semi-transparent, jagged paths (reference: fan-chart-before.jpg).
+      // Each simulated path is drawn with 2 extra lightly jittered copies for density
+      // (visual only; bands, median and outcome figures use the simulated paths).
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
+      var copies = 3;
       for (var p = 0; p < sim.paths.length; p++) {
         var pts = sim.paths[p];
         var fails = pts[years] < sim.startVal * 0.25;
-        ctx.lineWidth = fails ? 1.55 : 1.15;
-        var baseAlpha = fails ? 0.56 : 0.34;
-        for (var k = 0; k < maxYrInt; k++) {
-          var v0 = pts[k], v1 = pts[k + 1];
-          var x0 = xAt(k), y0 = yAt(v0);
-          var x1 = xAt(k + 1), y1 = yAt(v1);
-          var xm = (x0 + x1) * 0.5;
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.bezierCurveTo(xm, y0, xm, y1, x1, y1);
-          ctx.strokeStyle = pathSegmentColor((v0 + v1) * 0.5, sim.startVal, baseAlpha);
-          ctx.stroke();
-        }
-        if (maxYrInt < years && frac > 0) {
-          var va = pts[maxYrInt], vb = pts[maxYrInt + 1];
-          var vc = lerp(va, vb, frac);
-          ctx.beginPath();
-          ctx.moveTo(xAt(maxYrInt), yAt(va));
-          ctx.lineTo(xAt(maxYrFloat), yAt(vc));
-          ctx.strokeStyle = pathSegmentColor((va + vc) * 0.5, sim.startVal, baseAlpha);
-          ctx.stroke();
+        ctx.lineWidth = 1;
+        var baseAlpha = fails ? 0.30 : 0.24;
+        for (var c = 0; c < copies; c++) {
+          var alpha = c === 0 ? baseAlpha : baseAlpha * 0.7;
+          var jit = c === 0 ? 0 : sim.maxVal * 0.012 * (c === 1 ? 1 : -1);
+          var seed = (p * 7 + c * 13) % 17;
+          for (var k = 0; k < maxYrInt; k++) {
+            var v0 = pts[k], v1 = pts[k + 1];
+            var j0 = (v0 > 0 && k > 0) ? jit * Math.sin(seed + k * 1.7) : 0;
+            var j1 = v1 > 0 ? jit * Math.sin(seed + (k + 1) * 1.7) : 0;
+            ctx.beginPath();
+            ctx.moveTo(xAt(k), yAt(Math.max(0, v0 + j0)));
+            ctx.lineTo(xAt(k + 1), yAt(Math.max(0, v1 + j1)));
+            ctx.strokeStyle = fanPathColor((v0 + v1) * 0.5, sim.startVal, alpha, fails);
+            ctx.stroke();
+          }
+          if (maxYrInt < years && frac > 0) {
+            var va = pts[maxYrInt], vb = pts[maxYrInt + 1];
+            var vc = lerp(va, vb, frac);
+            ctx.beginPath();
+            ctx.moveTo(xAt(maxYrInt), yAt(va));
+            ctx.lineTo(xAt(maxYrFloat), yAt(vc));
+            ctx.strokeStyle = fanPathColor((va + vc) * 0.5, sim.startVal, alpha, fails);
+            ctx.stroke();
+          }
         }
       }
 
       // Bold dark teal median line
       ctx.beginPath();
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = "#025C68";
+      ctx.lineWidth = 3.4;
+      ctx.strokeStyle = "#0B6B6F";
       for (var mIdx = 0; mIdx <= maxYrInt; mIdx++) {
         var mx = xAt(mIdx), my = yAt(sim.median[mIdx]);
         if (mIdx === 0) ctx.moveTo(mx, my);
@@ -672,6 +737,27 @@
         ctx.lineTo(xAt(maxYrFloat), yAt(lerp(sim.median[maxYrInt], sim.median[maxYrInt + 1], frac)));
       }
       ctx.stroke();
+
+      // Bold coral line along the bottom where paths have run out
+      var anyZero = false;
+      for (var zp = 0; zp < sim.paths.length && !anyZero; zp++) {
+        for (var zy = 1; zy <= maxYrInt; zy++) { if (sim.paths[zp][zy] <= 0) { anyZero = true; break; } }
+      }
+      if (anyZero) {
+        var zStart = years;
+        for (var zq = 0; zq < sim.paths.length; zq++) {
+          for (var zz = 1; zz <= maxYrInt; zz++) { if (sim.paths[zq][zz] <= 0) { if (zz < zStart) zStart = zz; break; } }
+        }
+        ctx.save();
+        ctx.strokeStyle = "rgba(240, 128, 112, 0.95)";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(xAt(Math.max(0, zStart - 1)), zeroY);
+        ctx.lineTo(xAt(maxYrFloat), zeroY);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       if (counterEl) {
         var yrNow = Math.round(maxYrFloat);
@@ -887,6 +973,42 @@
       '<span class="g-good-pill">Net of ' + feePct + ' fee</span>';
   }
 
+  /* LS-35: After view — negative outcomes the plan helps avoid, computed from the two sims. */
+  function simOutcomes(sim) {
+    var ends = sim.paths.map(function (pt) { return pt[pt.length - 1]; }).sort(function (a, b) { return a - b; });
+    var ranOut = 0;
+    sim.paths.forEach(function (pt) {
+      for (var i = 1; i < pt.length; i++) { if (pt[i] <= 0) { ranOut++; break; } }
+    });
+    var idx = Math.max(0, Math.ceil(ends.length * 0.10) - 1);
+    return { ranOutPct: Math.round(ranOut / sim.paths.length * 100), p10: ends[idx] };
+  }
+  function fmtMoneyShort(v) {
+    if (v <= 0) return "$0";
+    if (v >= 1000000) return "$" + (v / 1000000).toFixed(v >= 10000000 ? 1 : 2).replace(/\.?0+$/, "") + " million";
+    return "$" + Math.round(v / 1000).toLocaleString("en-US") + ",000";
+  }
+  function buildAfterOutcomesHTML(beforeSim, afterSim) {
+    var b = simOutcomes(beforeSim), a = simOutcomes(afterSim);
+    var endAge = beforeSim.endAge;
+    var spend = afterSim.spendUsed;
+    var isRange = !!SPENDING_AFTER_LOW[state.spending];
+    var assume = state.spending
+      ? "After assumes flexible spending of about " + fmtMoneyShort(spend) + " a year" + (isRange ? ", toward the lower end of your range" : ", about 10% below the amount you entered") + ". Before assumes " + fmtMoneyShort(beforeSim.spendUsed) + " a year."
+      : "";
+    return '<div class="g-after-outcomes" id="g-after-outcomes" hidden>' +
+      '<p class="g-ao-h">What the coordinated plan helps avoid</p>' +
+      '<ul class="g-ao-list">' +
+        '<li>Paths that run out of money before age ' + endAge + ': <strong>' + b.ranOutPct + '% before &rarr; ' + a.ranOutPct + '% after</strong></li>' +
+        '<li>Lowest-case balance at age ' + endAge + ' (10th percentile): <strong>' + fmtMoneyShort(b.p10) + ' before &rarr; ' + fmtMoneyShort(a.p10) + ' after</strong></li>' +
+        '<li>Fewer forced sales in down markets</li>' +
+        '<li>Lower risk of surprise tax and Medicare (IRMAA) bills</li>' +
+        '<li>Less guesswork about how much you can spend each year</li>' +
+      '</ul>' +
+      (assume ? '<p class="g-ao-assume">' + assume + '</p>' : '') +
+    '</div>';
+  }
+
   function contactHref(typeOverride) {
     var params = new URLSearchParams();
     params.set("from", "guide");
@@ -1026,6 +1148,7 @@
     if (state.timelineLabel) pills.push(state.timelineLabel);
     if (state.assetLabel) pills.push(state.assetLabel);
     if (state.spendingLabel) pills.push(state.spendingLabel);
+    if (state.incomeLabel) pills.push(state.incomeLabel);
     if (state.priorityLabel) pills.push(state.priorityLabel);
     if (pills.length) {
       factsEl.hidden = false;
@@ -1083,6 +1206,21 @@
     for (var i = 0; i < old.length; i++) old[i].remove();
   }
 
+  function parseIncomeText(txt) {
+    var low = String(txt || "").toLowerCase();
+    var m = low.match(/\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(m|mil|million|k|thousand)?/);
+    if (!m) return null;
+    var num = parseFloat(m[1].replace(/,/g, ""));
+    var unit = (m[2] || "").toLowerCase();
+    var val = num;
+    if (unit.startsWith("m")) val = num * 1000000;
+    else if (unit.startsWith("k") || unit.startsWith("t")) val = num * 1000;
+    else if (val < 2000) val = val * 1000;
+    if (/monthly|a month|per month|\/\s*mo/.test(low)) val = val * 12;
+    if (val < 10000 || val > 5000000) return null;
+    return Math.round(val);
+  }
+
   /* ---------- Question Definitions (STRICTLY 3 choices + 1 Other = 4 options max) ---------- */
   function getStepConfig(id) {
     if (id === "age") {
@@ -1113,8 +1251,8 @@
         otherPlaceholder: "Type amount (e.g. $350k, $2.5M, $6M)…",
         choices: [
           { label: "$500k–$1M", apply: function () { state.assets = 750000;  state.assetTier = "500k-1m"; state.assetLabel = "$500k–$1M"; } },
-          { label: "$1M–$2M",   apply: function () { state.assets = 1500000; state.assetTier = "1m-2m";   state.assetLabel = "$1M–$2M"; } },
-          { label: "$2M–$5M",   apply: function () { state.assets = 3000000; state.assetTier = "2m-5m";   state.assetLabel = "$2M–$5M"; } }
+          { label: "$1M–$3M",   apply: function () { state.assets = 2000000; state.assetTier = "1m-3m";   state.assetLabel = "$1M–$3M"; } },
+          { label: "$3M–$5M",   apply: function () { state.assets = 4000000; state.assetTier = "3m-5m";   state.assetLabel = "$3M–$5M"; } }
         ]
       };
     }
@@ -1129,6 +1267,16 @@
             label: o.label,
             apply: function () { state.spending = o.mid; state.spendingLabel = o.label + "/yr"; }
           };
+        })
+      };
+    }
+    if (id === "income") {
+      return {
+        prompt: "About how much do you earn each year while working? <span class=\"g-optional\">(optional)</span>",
+        otherPlaceholder: "Type yearly income (e.g. $180k)…",
+        skip: true,
+        choices: INCOME_CHOICES.map(function (o) {
+          return { label: o.label, apply: function () { state.income = o.mid; state.incomeDone = true; state.incomeLabel = "Earns " + o.label; } };
         })
       };
     }
@@ -1166,7 +1314,8 @@
 
     var btnsHtml = cfg.choices.map(function (c, idx) {
       return '<button type="button" class="g-chip" data-choice-idx="' + idx + '">' + c.label + '</button>';
-    }).join("") + (cfg.noOther ? "" : '<button type="button" class="g-chip g-chip--other" data-choice-other="1">Other</button>');
+    }).join("") + (cfg.noOther ? "" : '<button type="button" class="g-chip g-chip--other" data-choice-other="1">Other</button>')
+      + (cfg.skip ? '<button type="button" class="g-chip g-chip--skip" data-choice-skip="1">Skip</button>' : "");
 
     wrap.innerHTML =
       '<div class="g-step-card">' +
@@ -1186,6 +1335,13 @@
     wrap.addEventListener("click", function (e) {
       var btn = e.target.closest(".g-chip");
       if (!btn) return;
+      if (btn.hasAttribute("data-choice-skip")) {
+        if (stepId === "income") { state.income = null; state.incomeDone = true; state.incomeLabel = null; }
+        state.answeredOrder.push(stepId);
+        appendUserBubble("Skip");
+        renderNextStep();
+        return;
+      }
       if (btn.hasAttribute("data-choice-other")) {
         btn.classList.add("is-selected");
         otherForm.hidden = false;
@@ -1207,6 +1363,17 @@
       var txt = (otherInput.value || "").trim();
       if (!txt) return;
       appendUserBubble(txt);
+      if (stepId === "income") {
+        var inc = parseIncomeText(txt);
+        if (inc) {
+          state.income = inc; state.incomeDone = true; state.incomeLabel = "Earns about " + formatMoneyShort(inc);
+          state.answeredOrder.push(stepId);
+        } else {
+          appendBotNote("Could you include a yearly income, like $180k, or tap Skip?");
+        }
+        renderNextStep();
+        return;
+      }
       var extracted = parseUserText(txt, stepId);
       if (isAnswered(stepId)) {
         state.answeredOrder.push(stepId);
@@ -1231,6 +1398,20 @@
     inputEl.value = "";
     appendUserBubble(val);
 
+    if (currentStepId === "income" && !state.inChart) {
+      if (/^\s*(skip|no|prefer not|rather not)/i.test(val)) {
+        state.income = null; state.incomeDone = true; renderNextStep(); return;
+      }
+      var incB = parseIncomeText(val);
+      if (incB) {
+        state.income = incB; state.incomeDone = true; state.incomeLabel = "Earns about " + formatMoneyShort(incB);
+        appendBotNote("Got it — " + state.incomeLabel + ".");
+      } else {
+        appendBotNote("Could you include a yearly income, like $180k, or tap Skip?");
+      }
+      renderNextStep();
+      return;
+    }
     var extracted = parseUserText(val, currentStepId);
     if (extracted.length > 0) {
       var roleNote = state.role ? " (" + state.role + ")" : "";
@@ -1270,11 +1451,6 @@
     shell.innerHTML =
       '<div class="g-acorn-frame">' +
         '<div class="g-acorn-card">' +
-          '<div class="g-chart-top">' +
-            '<h3 class="g-chart-title" id="g-chart-title">Before: uncoordinated status-quo path</h3>' +
-            '<span class="g-chart-counter" id="g-chart-counter">Age ' + currentAge() + ' · Year 0 of ' + horizonYears() + '</span>' +
-          '</div>' +
-          '<div class="g-fee-badge" id="g-fee-badge" hidden>' + afterSim.feeInfo.label + '</div>' +
           '<div class="g-canvas-wrap"><canvas id="g-mc-canvas" aria-label="Monte Carlo portfolio illustration from age ' + currentAge() + ' through age ' + (currentAge() + horizonYears()) + '"></canvas></div>' +
           '<div class="g-chart-legend" id="g-chart-legend" aria-hidden="true">' +
             '<span class="g-leg-item"><span class="g-leg-swatch g-leg-swatch--green"></span>Healthy</span>' +
@@ -1283,6 +1459,11 @@
             '<span class="g-leg-item" id="g-leg-ghost" hidden><span class="g-leg-swatch g-leg-swatch--ghost"></span>Before range</span>' +
           '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="g-chart-meta">' +
+        '<h3 class="g-chart-title" id="g-chart-title">Before: uncoordinated status-quo path</h3>' +
+        '<span class="g-chart-counter" id="g-chart-counter">Age ' + currentAge() + ' · Year 0 of ' + horizonYears() + '</span>' +
+        '<div class="g-fee-badge" id="g-fee-badge" hidden>' + afterSim.feeInfo.label + '</div>' +
       '</div>' +
       '<div class="g-chart-controls">' +
         '<div class="g-toggle" id="g-ba-toggle" hidden role="group" aria-label="Compare Before and After">' +
@@ -1298,6 +1479,7 @@
         '<h4 class="g-callout-h" id="g-callout-h">Uncoordinated plan: wide spread, rising downside risk</h4>' +
         '<div class="g-pills" id="g-callout-pills">' + riskPills + '</div>' +
       '</div>' +
+      buildAfterOutcomesHTML(beforeSim, afterSim) +
       '<button type="button" class="g-lime-cta" id="g-after-cta">See how coordinated planning tightens the range &rarr;</button>' +
       (state.assetTier === "under-500k"
         ? '<div class="g-first-book" id="g-first-book"><a class="g-first-book-btn" href="start-resources.html">Explore public retirement resources &rarr;</a></div>'
@@ -1306,6 +1488,9 @@
             '<p class="g-first-book-sub">Start with a 15- or 30-minute introductory conversation to see if building your real plan with our team makes sense. &middot; No paperwork needed</p>' +
           '</div>') +
       '<div id="g-after-extras" hidden style="display:none;flex-direction:column;gap:0.9rem;"></div>' +
+      (incomeStepApplies() && state.incomeDone && state.income > 0
+        ? '<p class="g-income-note" id="g-income-note">Working years assume income of about ' + fmtMoneyShort(state.income) + ' a year, with what you don&rsquo;t spend added to savings.</p>'
+        : '') +
       '<p class="g-caption">Simplified illustration only—not a personalized plan, projection, or promise of results. Modeled net of advisory fees using generic assumptions that may not hold; actual outcomes vary.</p>';
 
     threadEl.appendChild(shell);
@@ -1325,6 +1510,7 @@
     var afterCta = shell.querySelector("#g-after-cta");
     var firstBook = shell.querySelector("#g-first-book");
     var afterExtras = shell.querySelector("#g-after-extras");
+    var afterOutcomes = shell.querySelector("#g-after-outcomes");
 
     function showMode(mode, instant) {
       state.chartMode = mode;
@@ -1335,6 +1521,7 @@
         : "Before: uncoordinated plan" + thru;
       feeBadgeEl.hidden = mode !== "after";
       ghostLegEl.hidden = mode !== "after";
+      if (afterOutcomes) afterOutcomes.hidden = mode !== "after";
       if (mode === "after") {
         calloutH.textContent = "Coordinated plan: tighter range, fewer paths failing";
         calloutPills.innerHTML = afterTakeawayPills(afterSim.feeInfo.pct);
