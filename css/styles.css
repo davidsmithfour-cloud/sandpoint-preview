@@ -2169,3 +2169,35 @@ html.js .fan-anim .fan-static { display: none; }
   .hero-book .hb-go .hb-type-title { font-size: 1.0625rem; }
 }
 .hero-book .hb-go .hb-nowrap { white-space: nowrap; }
+
+/* ==========================================================================
+   LS-35 (Dec 23, 2026): homepage hero intro paragraph under the headline removed.
+   ========================================================================== */
+/* Desktop: a little more air between the headline and "Just exploring?" */
+@media (min-width: 62rem) {
+  .hero--home h1 { margin-bottom: 1.6rem; }
+}
+
+/* ==========================================================================
+   LS-35 (Dec 23, 2026): Dave picked Option C for the "Ready to talk?" card:
+   three list rows with a small icon, bold label and chevron, thin dividers.
+   ========================================================================== */
+.hero-book .oc-list { list-style: none; margin: 0 0 1.1rem; padding: 0; border-top: 1px solid #D8DDD3; }
+.hero-book .oc-list li { margin: 0; border-bottom: 1px solid #D8DDD3; }
+.hero-book .oc-row { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 0.85rem; min-height: 68px; padding: 0.7rem 0.25rem; color: #1F2A1F; text-decoration: none; }
+.hero-book .oc-row:hover { background: #F7F9F5; text-decoration: none; }
+.hero-book .oc-row:focus-visible { outline: 3px solid #B5562F; outline-offset: -2px; }
+.hero-book .oc-icon { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #EEF2EA; color: #3B4A2F; }
+.hero-book .oc-label { font: 700 1.125rem/1.25 var(--font-ui); color: #1F2A1F; }
+.hero-book .oc-chev { font: 700 1.75rem/1 var(--font-ui); color: #3B4A2F; padding-right: 0.25rem; }
+@media (max-width: 23.74rem) {
+  .hero-book .oc-row { grid-template-columns: 2.25rem minmax(0, 1fr) auto; column-gap: 0.6rem; }
+  .hero-book .oc-icon { width: 2.25rem; height: 2.25rem; }
+}
+
+/* LS-35: founder photo (Dave on a Scottsdale trail) replaces the stand-in portrait */
+.portrait--founder { margin: 0; max-width: 20rem; width: 100%; }
+.portrait--founder img { display: block; width: 100%; height: auto; border-radius: 0.65rem; border: 1px solid #D6DAD3; }
+
+/* LS-35: contact confirmation avatar is circular */
+.conf-advisor-media img { border-radius: 50%; }

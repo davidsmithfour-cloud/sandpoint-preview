@@ -1154,3 +1154,24 @@
   line-height: 1.4;
   color: #3F4A3B;
 }
+/* LS-35 (Dec 23, 2026): After view — outcomes the coordinated plan helps avoid */
+.g-after-outcomes {
+  background: #FFFFFF;
+  border: 1px solid #D8DDD3;
+  border-left: 4px solid #3B4A2F;
+  border-radius: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  color: #1F2A1F;
+}
+.g-after-outcomes[hidden] { display: none !important; }
+.g-ao-h { margin: 0 0 0.5rem; font-family: var(--font-ui, "Atkinson Hyperlegible Next", sans-serif); font-size: 1.1875rem; font-weight: 700; color: #1F2A1F; }
+.g-ao-list { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.g-ao-list li { font-size: 1.125rem; line-height: 1.45; color: #1F2A1F; }
+.g-ao-list li strong { font-weight: 700; }
+.g-ao-assume { margin: 0.7rem 0 0; font-size: 1.125rem; line-height: 1.45; color: #3F4A3B; }
+/* LS-35: chart card holds only the chart; title, counter and fee note sit below the frame */
+.g-chart-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.g-chart-meta .g-fee-badge { margin-bottom: 0; }
+.g-leg-swatch--green { background: #68C896; }
+.g-leg-swatch--red { background: #F08070; }
+.g-leg-swatch--med { background: #0B6B6F; }
