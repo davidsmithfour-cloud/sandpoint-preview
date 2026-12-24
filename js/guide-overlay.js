@@ -456,17 +456,19 @@
     var step = p90 > 6000000 ? 1000000 : p90 > 2500000 ? 500000 : 250000;
     var maxVal = Math.max(startVal * 1.5, Math.ceil((p90 * 1.08) / step) * step);
 
-    var median = [], p25 = [], p75 = [];
+    var median = [], p25 = [], p75 = [], p10 = [], p90b = [];
     for (var yr = 0; yr <= years; yr++) {
       var col = paths.map(function (pt) { return pt[yr]; }).sort(function (a, b) { return a - b; });
       median.push(col[Math.floor(col.length * 0.5)]);
+      p10.push(col[Math.floor(col.length * 0.10)]);
+      p90b.push(col[Math.floor(col.length * 0.90)]);
       p25.push(col[Math.floor(col.length * 0.25)]);
       p75.push(col[Math.floor(col.length * 0.75)]);
     }
 
     return {
       mode: mode, years: years, age0: age0, endAge: age0 + years, retireAt: retireAt,
-      startVal: startVal, maxVal: maxVal, paths: paths, median: median, p25: p25, p75: p75, feeInfo: feeInfo,
+      startVal: startVal, maxVal: maxVal, paths: paths, median: median, p25: p25, p75: p75, p10: p10, p90: p90b, feeInfo: feeInfo,
       spendUsed: rawSpend, spendAtRet: spendAtRet
     };
   }
@@ -631,33 +633,33 @@
 
       if (maxYrFloat <= 0.02) return;
 
-      // In After mode, softly render the Before 25th-75th range as a dashed comparison ghost
+      // In After mode, softly render the Before 10th-90th range as a dashed comparison ghost
       if (sim.mode === "after" && ghostBeforeSim) {
         ctx.save();
         ctx.beginPath();
         for (var gi = 0; gi <= maxYrInt; gi++) {
-          if (gi === 0) ctx.moveTo(xAt(gi), yAt(ghostBeforeSim.p75[gi]));
-          else ctx.lineTo(xAt(gi), yAt(ghostBeforeSim.p75[gi]));
+          if (gi === 0) ctx.moveTo(xAt(gi), yAt(ghostBeforeSim.p90[gi]));
+          else ctx.lineTo(xAt(gi), yAt(ghostBeforeSim.p90[gi]));
         }
         for (var gj = maxYrInt; gj >= 0; gj--) {
-          ctx.lineTo(xAt(gj), yAt(ghostBeforeSim.p25[gj]));
+          ctx.lineTo(xAt(gj), yAt(ghostBeforeSim.p10[gj]));
         }
         ctx.closePath();
-        ctx.fillStyle = "rgba(125, 139, 134, 0.05)";
+        ctx.fillStyle = "rgba(125, 139, 134, 0.10)";
         ctx.fill();
         ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = "rgba(100, 116, 112, 0.26)";
+        ctx.strokeStyle = "rgba(100, 116, 112, 0.45)";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         for (var ga = 0; ga <= maxYrInt; ga++) {
-          if (ga === 0) ctx.moveTo(xAt(ga), yAt(ghostBeforeSim.p75[ga]));
-          else ctx.lineTo(xAt(ga), yAt(ghostBeforeSim.p75[ga]));
+          if (ga === 0) ctx.moveTo(xAt(ga), yAt(ghostBeforeSim.p90[ga]));
+          else ctx.lineTo(xAt(ga), yAt(ghostBeforeSim.p90[ga]));
         }
         ctx.stroke();
         ctx.beginPath();
         for (var gb = 0; gb <= maxYrInt; gb++) {
-          if (gb === 0) ctx.moveTo(xAt(gb), yAt(ghostBeforeSim.p25[gb]));
-          else ctx.lineTo(xAt(gb), yAt(ghostBeforeSim.p25[gb]));
+          if (gb === 0) ctx.moveTo(xAt(gb), yAt(ghostBeforeSim.p10[gb]));
+          else ctx.lineTo(xAt(gb), yAt(ghostBeforeSim.p10[gb]));
         }
         ctx.stroke();
         ctx.restore();
