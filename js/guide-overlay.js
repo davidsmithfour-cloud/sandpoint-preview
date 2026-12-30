@@ -851,7 +851,7 @@
     for (var idx = 0; idx < pts.length; idx++) {
       var cx = xStart + (idx / (pts.length - 1)) * (xEnd - xStart);
       var m = pts[idx];
-      nodes += '<circle cx="' + cx.toFixed(1) + '" cy="44" r="' + (m.isNow ? 11 : 8) + '" fill="' + (m.isNow ? "#C8FF2E" : "#FFFFFF") + '" stroke="' + (m.isNow ? "#1F2A1F" : "#3B4A2F") + '" stroke-width="2.5"/>';
+      nodes += '<circle cx="' + cx.toFixed(1) + '" cy="44" r="' + (m.isNow ? 11 : 8) + '" fill="' + (m.isNow ? "#C6A04B" : "#FFFFFF") + '" stroke="' + (m.isNow ? "#1F2A1F" : "#3B4A2F") + '" stroke-width="2.5"/>';
       nodes += '<text x="' + cx.toFixed(1) + '" y="20" text-anchor="middle" fill="#1F2A1F" font-size="14" font-weight="700" font-family="Atkinson Hyperlegible Next, sans-serif">' + m.label + '</text>';
       nodes += '<text x="' + cx.toFixed(1) + '" y="78" text-anchor="middle" fill="#3F4A3B" font-size="13" font-weight="600" font-family="Atkinson Hyperlegible Next, sans-serif">' + m.sub + '</text>';
     }
