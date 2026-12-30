@@ -2,7 +2,7 @@
    Sandpoint Private Wealth — Adaptive 2-Minute Planning Guide Overlay
    Private-bank editorial polish + Acorns-style Monte Carlo visual clarity.
    Palette: #FFFFFF ground throughout (pure white, Dec 18, 2026), #1F2A1F ink, #3B4A2F olive,
-   #C8FF2E static CTA. Type: Source Serif 4 + Atkinson Hyperlegible Next >=19px.
+   #C6A04B static CTA. Type: Source Serif 4 + Atkinson Hyperlegible Next >=19px.
    ========================================================================== */
 
 .guide-backdrop {
@@ -83,7 +83,7 @@
   padding: 0.65rem 1.3rem;
   border-radius: 999px;
   border: 2px solid #1F2A1F;
-  background: #C8FF2E;
+  background: #C6A04B;
   color: #1F2A1F;
   font-family: inherit;
   font-size: 1.1875rem;
@@ -92,7 +92,7 @@
   box-shadow: 0 12px 30px rgba(16, 26, 16, 0.2);
 }
 .guide-pill[hidden] { display: none !important; }
-.guide-pill:hover { background: #B8F21D; }
+.guide-pill:hover { background: #B28C38; }
 .guide-pill:focus-visible { outline: 3px solid #7A3322; outline-offset: 2px; }
 
 /* Sheet Header */
@@ -453,7 +453,7 @@
   background: #FFFFFF;
   border-radius: 1rem;
   padding: 1rem 1rem 0.85rem;
-  border: 3px solid #C8FF2E;
+  border: 3px solid #C6A04B;
   box-shadow: none;
 }
 .g-chart-top {
@@ -649,7 +649,7 @@
   padding: 0.85rem 1.25rem;
   border-radius: 0.9rem;
   border: 2px solid #1F2A1F;
-  background: #C8FF2E;
+  background: #C6A04B;
   color: #1F2A1F;
   font-family: inherit;
   font-size: 1.22rem;
@@ -659,7 +659,7 @@
   cursor: pointer;
 }
 .g-lime-cta[hidden] { display: none !important; }
-.g-lime-cta:hover { background: #B8F21D; }
+.g-lime-cta:hover { background: #B28C38; }
 .g-lime-cta:focus-visible { outline: 3px solid #7A3322; outline-offset: 2px; }
 
 /* Planning Lever Cards */
@@ -796,7 +796,7 @@
   width: 1.35rem;
   height: 1.35rem;
   flex: 0 0 auto;
-  color: #C8FF2E;
+  color: #C6A04B;
 }
 .g-format-row {
   display: grid;
@@ -826,7 +826,7 @@
   color: #1F2A1F;
   border-color: #FFFFFF;
 }
-.g-format-btn:focus-visible { outline: 3px solid #C8FF2E; outline-offset: 2px; }
+.g-format-btn:focus-visible { outline: 3px solid #C6A04B; outline-offset: 2px; }
 
 .g-book-cta {
   display: flex;
@@ -836,7 +836,7 @@
   padding: 0.85rem 1.25rem;
   border-radius: 0.9rem;
   border: 2px solid #1F2A1F;
-  background: #C8FF2E;
+  background: #C6A04B;
   color: #1F2A1F;
   font-family: inherit;
   font-size: 1.25rem;
@@ -845,7 +845,7 @@
   text-align: center;
   cursor: pointer;
 }
-.g-book-cta:hover { background: #B8F21D; color: #1F2A1F; }
+.g-book-cta:hover { background: #B28C38; color: #1F2A1F; }
 .g-book-cta:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
 
 .g-book-reassure {
@@ -1004,7 +1004,7 @@
     position: relative;
     z-index: 1;
   }
-  .g-timeline-list li.is-now .g-tl-dot { background: #C8FF2E; border-color: #1F2A1F; width: 20px; height: 20px; margin-left: 0; }
+  .g-timeline-list li.is-now .g-tl-dot { background: #C6A04B; border-color: #1F2A1F; width: 20px; height: 20px; margin-left: 0; }
   .g-timeline-list .g-tl-age { font-weight: 700; color: #1F2A1F; font-size: 1.1875rem; white-space: nowrap; }
   .g-timeline-list .g-tl-sub { color: #3F4A3B; font-size: 1.1875rem; font-weight: 600; text-align: right; }
 }
@@ -1176,3 +1176,109 @@
 .g-leg-swatch--green { background: #68C896; }
 .g-leg-swatch--red { background: #F08070; }
 .g-leg-swatch--med { background: #0B6B6F; }
+
+
+/* === LS-37 OLIVE & GOLD OVERLAY REFINEMENTS === */
+.guide-sheet {
+  border-radius: 10px;
+  border: 1px solid #CFD6CA;
+  border-top: 3px solid #9E7627;
+  box-shadow: 0 24px 64px rgba(16, 26, 16, 0.18), 0 2px 10px rgba(16, 26, 16, 0.06);
+}
+.guide-mark {
+  background: #3B4A2F !important;
+  color: #E2C372 !important;
+  border: 1px solid rgba(200, 162, 75, 0.55) !important;
+  border-radius: 4px !important;
+  font-family: "Source Serif 4", Georgia, serif !important;
+  font-weight: 500 !important;
+}
+.guide-pill {
+  background: #3B4A2F !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #C6A04B !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+.guide-pill:hover {
+  background: #2B3722 !important;
+  border-color: #E2C372 !important;
+}
+.guide-progress-fill, .g-step-seg.is-done, .g-step-seg.is-active {
+  background: #3B4A2F !important;
+}
+/* Chart card: pure white ground, refined olive-to-gold highlight border (no lime, no fill) */
+.g-acorn-card {
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(135deg, #3B4A2F 0%, #9E7627 48%, #C8A24B 76%, #3B4A2F 100%) border-box !important;
+  border: 2px solid transparent !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 1px rgba(166, 126, 43, 0.2), 0 6px 20px rgba(31, 42, 31, 0.06) !important;
+}
+/* After unlock CTA: refined deep olive with antique gold border */
+.g-lime-cta {
+  background: #3B4A2F !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #C6A04B !important;
+  border-radius: 5px !important;
+  font-weight: 600 !important;
+}
+.g-lime-cta:hover {
+  background: #2B3722 !important;
+  border-color: #E2C372 !important;
+}
+/* Book CTA inside dark olive card */
+.g-book-card {
+  background: #313F27 !important;
+  border-top: 2px solid #C6A04B !important;
+  border-radius: 8px !important;
+}
+.g-book-cta {
+  background: #FFFFFF !important;
+  color: #1F2A1F !important;
+  border: 1.5px solid #C6A04B !important;
+  border-radius: 5px !important;
+  font-weight: 600 !important;
+}
+.g-book-cta:hover {
+  background: #FAF8F1 !important;
+  color: #1F2A1F !important;
+}
+.g-timeline-list li.is-now .g-tl-dot {
+  background: #C6A04B !important;
+  border-color: #3B4A2F !important;
+}
+
+
+/* === LS-37 PASS 2 OVERLAY POLISH === */
+/* Replace remaining startup teal/cyan chart labels & bubbly pills with private-bank olive/gold */
+.g-chart-title {
+  font-family: "Source Serif 4", Georgia, serif !important;
+  font-weight: 400 !important;
+  color: #1F2A1F !important;
+  font-size: 1.32rem !important;
+}
+.g-chart-counter {
+  border-radius: 4px !important;
+  background: #F7F7F3 !important;
+  border: 1px solid #D8DDD3 !important;
+  color: #3B4A2F !important;
+  font-weight: 600 !important;
+  font-size: 1.05rem !important;
+}
+.g-fee-badge {
+  border-radius: 4px !important;
+  background: #FAF8F1 !important;
+  border: 1px solid #D7C89E !important;
+  color: #3B4A2F !important;
+}
+.g-sum-chip, .g-good-pill, .g-risk-pill, .g-timeline-badge {
+  border-radius: 4px !important;
+}
+.g-toggle-wrap {
+  border-radius: 6px !important;
+}
+.g-toggle-btn {
+  border-radius: 4px !important;
+}
