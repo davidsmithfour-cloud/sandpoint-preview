@@ -444,16 +444,17 @@
   gap: 0.9rem;
 }
 .g-acorn-frame {
-  padding: 0.65rem;
-  border-radius: 1.3rem;
-  background: linear-gradient(128deg, #8AED9C 0%, #45D2A4 50%, #2BBDB6 100%);
-  box-shadow: 0 12px 30px rgba(11, 79, 69, 0.15);
+  padding: 0;
+  border-radius: 1rem;
+  background: none;
+  box-shadow: none;
 }
 .g-acorn-card {
   background: #FFFFFF;
   border-radius: 1rem;
   padding: 1rem 1rem 0.85rem;
-  box-shadow: 0 4px 18px rgba(11, 79, 69, 0.09);
+  border: 3px solid #C8FF2E;
+  box-shadow: none;
 }
 .g-chart-top {
   display: flex;
