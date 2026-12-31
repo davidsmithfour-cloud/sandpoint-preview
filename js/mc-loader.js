@@ -41,7 +41,7 @@
       var d = "M 42 " + y0 + " C 225 " + y1.toFixed(1) + ", 485 " + y2.toFixed(1) + ", 758 " + y3.toFixed(1);
       var op = i === 9 ? "0.98" : (0.30 + rand() * 0.46).toFixed(2);
       var sw = i === 9 ? "2.8" : (1.2 + rand() * 0.95).toFixed(2);
-      var delay = Math.round(i * 42); // gentle staggered start across 0..714ms, all drawing smoothly over 3.8s
+      var delay = Math.round(200 + i * 22); // gentle staggered start across 0..714ms, all drawing smoothly over 3.8s
       var col = i % 3 === 0 ? "#EED28B" : "#CFA957";
       goldPaths.push(
         '<path class="mc-gpath" d="' + d + '" stroke="' + col + '" stroke-width="' + sw +
@@ -67,11 +67,11 @@
     try { sessionStorage.setItem("spw_mc_loader_v1", "1"); } catch (e) {}
     el.classList.add("is-leaving");
     el.setAttribute("aria-hidden", "true");
-    setTimeout(function () { el.classList.add("is-gone"); }, 380);
+    setTimeout(function () { el.classList.add("is-gone"); }, 720);
   }
 
   // Total 5.4s: 0-4.5s gold fan (successful plan) draws; logo fades in from 1.5s while it draws; 4.55s fan clears; 5.05-5.4s curtain lift
-  var timer = setTimeout(dismiss, 5040);
+  var timer = setTimeout(dismiss, 4600);
   function skipNow() { clearTimeout(timer); dismiss(); }
   el.addEventListener("click", skipNow, { once: true });
   el.addEventListener("touchstart", skipNow, { once: true, passive: true });
