@@ -3335,3 +3335,13 @@ h1, h2, h3, .sec-h2, .page-hero h1 {
   color: var(--ink) !important;
   border: 1px solid var(--line) !important;
 }
+
+/* Dec 30 (7:56 PM): success-only intro; logo fades in while the gold simulation is still drawing */
+.spw-brand-reveal { animation: mcBrandIn 1900ms cubic-bezier(0.22, 1, 0.36, 1) 1500ms forwards; transform: scale(0.97); }
+.spw-brand-reveal::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: min(620px, 92vw); height: 260px;
+  transform: translate(-50%, -50%); z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(20,30,41,0.78) 0%, rgba(20,30,41,0.45) 45%, rgba(20,30,41,0) 72%);
+}
+.spw-br-logo { filter: drop-shadow(0 0 14px rgba(20,30,41,0.85)); }
+.spw-br-rule { animation: mcRuleIn 900ms cubic-bezier(0.22, 1, 0.36, 1) 2700ms forwards; }
