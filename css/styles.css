@@ -3183,82 +3183,101 @@ h1, h2, h3, .sec-h2, .page-hero h1 {
 .p2-cta-card h2 { font-family: var(--font-heading); font-size: clamp(30px, 3.2vw, 42px); line-height: 1.12; font-weight: 500; margin: 0 0 10px; color: #FCFCFA; max-width: 19ch; }
 .p2-cta-card p { font-size: 18px; color: #D4DCE2; margin: 0; max-width: 40ch; }
 
-/* ================= MONTE CARLO INTRO LOAD SCREEN (5.4s TOTAL) ================= */
+/* ================= MONTE CARLO INTRO LOAD SCREEN (waits for the visitor) =================
+   One smooth arc, opacity/transform only, no SVG filters.
+   Held paused until .is-run (page loaded, max ~1.2s, plus two animation frames).
+   0-0.7s stage fades in | 0.2-3.5s gold lines draw evenly | 1.4-3.6s logo eases in
+   2.4-3.6s rule draws | 3.2-4.0s lines settle back behind the logo | 4.0-4.8s "enter" prompt fades in
+   Then it waits. Tap / click / any key: whole screen fades out over 660ms (opacity only). */
 .spw-loader {
   position: fixed; inset: 0; z-index: 9999;
   background: radial-gradient(ellipse at 50% 45%, #223346 0%, #141E29 72%);
   display: flex; align-items: center; justify-content: center;
   padding: 24px; cursor: pointer; overflow: hidden;
-  opacity: 1; transform: translateY(0);
-  transition: opacity 360ms cubic-bezier(0.7, 0, 0.2, 1), transform 360ms cubic-bezier(0.7, 0, 0.2, 1);
+  opacity: 1; transform: none;
+  transition: opacity 660ms cubic-bezier(0.45, 0, 0.25, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  outline: none;
 }
-.spw-loader.is-leaving { opacity: 0; transform: translateY(-22px); pointer-events: none; }
+.spw-loader.is-leaving { opacity: 0; transform: none; }
 .spw-loader.is-gone { display: none; }
+html.spw-lock, html.spw-lock body { overflow: hidden; }
+
+/* Every loader animation waits, paused at its first frame, until the page is ready */
+.spw-loader .mc-stage,
+.spw-loader .mc-gpath,
+.spw-loader .spw-brand-reveal,
+.spw-loader .spw-br-rule,
+.spw-loader .spw-l-skip { animation-play-state: paused; }
+.spw-loader.is-run .mc-stage,
+.spw-loader.is-run .mc-gpath,
+.spw-loader.is-run .spw-brand-reveal,
+.spw-loader.is-run .spw-br-rule,
+.spw-loader.is-run .spw-l-skip { animation-play-state: running; }
 
 .mc-stage {
   position: relative; width: min(860px, 94vw);
   display: flex; flex-direction: column; align-items: center;
-  transform: scale(0.88); opacity: 0;
+  transform: none; opacity: 0;
+  will-change: opacity;
   animation:
-    mcZoomIn 1100ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards,
-    mcConverge 360ms cubic-bezier(0.55, 0, 0.45, 1) 4540ms forwards;
+    mcStageIn 700ms cubic-bezier(0.45, 0, 0.25, 1) 0ms forwards,
+    mcStageSettle 800ms cubic-bezier(0.45, 0, 0.25, 1) 3200ms forwards;
 }
 .mc-svg { width: 100%; height: auto; overflow: visible; }
 .mc-gpath {
   fill: none; stroke-linecap: round;
   stroke-dasharray: 920; stroke-dashoffset: 920;
-  animation: mcDraw 3800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: mcDraw 3000ms cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
 }
-.mc-dpath {
-  fill: none; stroke-linecap: round;
-  stroke-dasharray: 780; stroke-dashoffset: 780;
-  animation:
-    mcDraw 3100ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    mcDim 340ms ease-out forwards;
-}
-.mc-xbg { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.5); animation: mcPop 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.mc-xstroke { stroke-dasharray: 32; stroke-dashoffset: 32; animation: mcXDraw 220ms ease-out forwards; }
-.mc-xlabel { font-family: var(--font-ui); font-size: 16px; font-weight: 600; letter-spacing: 0.02em; opacity: 0; animation: mcFadeIn 260ms ease-out forwards; }
-
-.mc-mob-labels { display: none; }
+.mc-glowpath { stroke-linecap: round; }
 
 .spw-brand-reveal {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  pointer-events: none; opacity: 0; transform: scale(0.95) translateY(8px);
-  animation: mcBrandIn 440ms cubic-bezier(0.22, 1, 0.36, 1) 4600ms forwards;
+  pointer-events: none; opacity: 0; transform: translateY(6px);
+  will-change: opacity, transform;
+  animation: mcBrandSoft 2200ms cubic-bezier(0.45, 0, 0.25, 1) 1400ms forwards;
 }
-.spw-br-logo { height: 54px; width: auto; max-width: 82vw; }
+.spw-brand-reveal::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: min(620px, 92vw); height: 260px;
+  transform: translate(-50%, -50%); z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(20,30,41,0.78) 0%, rgba(20,30,41,0.45) 45%, rgba(20,30,41,0) 72%);
+}
+.spw-br-logo { height: 54px; width: auto; max-width: 82vw; filter: drop-shadow(0 0 14px rgba(20,30,41,0.85)); }
 .spw-br-rule {
-  width: 200px; height: 1.5px; margin: 18px 0 10px;
+  width: 200px; height: 1.5px; margin: 18px 0 0;
   background: linear-gradient(90deg, transparent, #CFA957, transparent);
   transform: scaleX(0);
-  animation: mcRuleIn 360ms cubic-bezier(0.22, 1, 0.36, 1) 4700ms forwards;
+  animation: mcRuleIn 1200ms cubic-bezier(0.45, 0, 0.25, 1) 2400ms forwards;
 }
-.spw-br-loc { font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #C4CFD9; }
 
 .spw-l-illus {
   position: absolute; bottom: 24px; left: 28px;
   font-size: 16px; letter-spacing: 0.04em;
   color: rgba(226, 232, 240, 0.82);
-  animation: mcFadeOut 280ms ease-out 4520ms forwards;
 }
+/* The single prompt: fades in once everything has settled, then breathes very gently */
 .spw-l-skip {
-  position: absolute; bottom: 24px; right: 28px;
-  font-size: 16px; font-weight: 500;
-  color: rgba(240, 244, 248, 0.92);
+  position: absolute; bottom: 64px; left: 0; right: 0;
+  text-align: center;
+  font-size: 19px; font-weight: 500; letter-spacing: 0.06em;
+  color: #F3EBDD;
+  opacity: 0;
+  will-change: opacity;
+  animation:
+    mcPromptIn 800ms cubic-bezier(0.45, 0, 0.25, 1) 4000ms forwards,
+    mcPromptBreathe 3600ms cubic-bezier(0.45, 0, 0.55, 1) 4800ms infinite;
 }
 
-@keyframes mcZoomIn { to { transform: scale(1); opacity: 1; } }
-@keyframes mcConverge { to { transform: scale(1.06); opacity: 0; filter: blur(6px); } }
+@keyframes mcStageIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mcStageSettle { from { opacity: 1; } to { opacity: 0.38; } }
 @keyframes mcDraw { to { stroke-dashoffset: 0; } }
-@keyframes mcDim { to { stroke-opacity: 0.22; } }
-@keyframes mcPop { to { opacity: 1; transform: scale(1); } }
-@keyframes mcXDraw { to { stroke-dashoffset: 0; } }
-@keyframes mcFadeIn { to { opacity: 0.96; } }
-@keyframes mcFadeOut { to { opacity: 0; } }
-@keyframes mcBrandIn { to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes mcBrandSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes mcRuleIn { to { transform: scaleX(1); } }
+@keyframes mcPromptIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mcPromptBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 @media (prefers-reduced-motion: reduce) { .spw-loader { display: none !important; } }
 
 /* Mobile Responsive Overrides (320px - 768px, 0 horizontal overflow) */
@@ -3290,8 +3309,8 @@ h1, h2, h3, .sec-h2, .page-hero h1 {
     opacity: 0; animation: mcFadeIn 260ms ease-out forwards;
   }
   .mc-mob-x { color: #7CC067; font-size: 20px; font-weight: 700; line-height: 1; }
-  .spw-l-illus { bottom: 56px; left: 20px; right: 20px; text-align: center; font-size: 16px; }
-  .spw-l-skip { bottom: 20px; left: 20px; right: 20px; text-align: center; font-size: 16px; }
+  .spw-l-illus { bottom: 22px; left: 20px; right: 20px; text-align: center; font-size: 16px; }
+  .spw-l-skip { bottom: 60px; left: 20px; right: 20px; text-align: center; font-size: 19px; }
 }
 
 /* LS-39 Visual Polish: desktop header-book visibility & high-contrast light footer */
@@ -3336,26 +3355,25 @@ h1, h2, h3, .sec-h2, .page-hero h1 {
   border: 1px solid var(--line) !important;
 }
 
-/* Dec 30 (7:56 PM): success-only intro; logo fades in while the gold simulation is still drawing */
-.spw-brand-reveal { animation: mcBrandIn 1900ms cubic-bezier(0.22, 1, 0.36, 1) 1500ms forwards; transform: scale(0.97); }
-.spw-brand-reveal::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: min(620px, 92vw); height: 260px;
-  transform: translate(-50%, -50%); z-index: -1;
-  background: radial-gradient(ellipse at center, rgba(20,30,41,0.78) 0%, rgba(20,30,41,0.45) 45%, rgba(20,30,41,0) 72%);
-}
-.spw-br-logo { filter: drop-shadow(0 0 14px rgba(20,30,41,0.85)); }
-.spw-br-rule { animation: mcRuleIn 900ms cubic-bezier(0.22, 1, 0.36, 1) 2700ms forwards; }
+/* Dec 30: sitewide 30% zoom-out (all pages, all screen sizes). Logos keep their previous on-screen size. */
+html { zoom: 0.7; }
+.brand-logo, .footer-logo, .spw-br-logo, .q-head .brand-logo { zoom: 1.4285714; }
+/* On phones the header logo was already limited by the space between the menu button and "Book a call".
+   Keep that same on-screen width after the zoom-out (100vw shrinks with the root zoom, so divide it back). */
+@media (max-width: 61.99rem) { .site-header .brand-logo { max-width: calc(100vw - 241px); } }
+@media (max-width: 23.74rem) { .site-header .brand-logo { max-width: calc(100vw - 227px); } }
+@media (max-width: 22.49rem) { .site-header .brand-logo { max-width: calc(100vw - 222px); } }
+/* Viewport-height units also shrink under root zoom; restore full-screen coverage */
+.q-body { min-height: calc(100vh / 0.7); }
+.guide-sheet { max-height: calc(100vh / 0.7 - 1.5rem); max-height: calc(100dvh / 0.7 - 1.5rem); }
+@media (max-width: 560px) { .guide-sheet { max-height: calc(100vh / 0.7 - 1rem); max-height: calc(100dvh / 0.7 - 1rem); } }
+@media (min-width: 980px) { .guide-sheet { max-height: calc(100vh / 0.7 - 10.6rem - 1.15rem); max-height: calc(100dvh / 0.7 - 10.6rem - 1.15rem); } }
 
-/* Dec 30 (8:01 PM): one smooth arc, no competing motion.
-   0-0.8s stage fades in | 0.2-3.6s lines draw evenly | 1.4-3.6s logo eases in | 3.5-4.4s lines settle back | 4.6-5.2s whole screen fades out */
-.spw-loader { transition: opacity 620ms cubic-bezier(0.45, 0, 0.25, 1); transform: none; }
-.spw-loader.is-leaving { opacity: 0; transform: none; }
-.mc-stage { transform: none; opacity: 0;
-  animation: mcStageIn 800ms cubic-bezier(0.45, 0, 0.25, 1) 0ms forwards, mcStageSettle 900ms cubic-bezier(0.45, 0, 0.25, 1) 3500ms forwards; }
-.mc-gpath { animation: mcDraw 3200ms cubic-bezier(0.45, 0.05, 0.3, 1) forwards; }
-.spw-brand-reveal { transform: translateY(6px); animation: mcBrandSoft 2200ms cubic-bezier(0.45, 0, 0.25, 1) 1400ms forwards; }
-.spw-br-rule { animation: mcRuleIn 1200ms cubic-bezier(0.45, 0, 0.25, 1) 2400ms forwards; }
-.spw-l-illus { animation: none; }
-@keyframes mcStageIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes mcStageSettle { from { opacity: 1; } to { opacity: 0.38; } }
-@keyframes mcBrandSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+/* Intro sand canvas sits behind the chart, logo and prompts */
+.spw-sand { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.spw-loader .mc-stage, .spw-loader .spw-brand-reveal { position: relative; z-index: 1; }
+.spw-loader .spw-brand-reveal { position: absolute; z-index: 2; }
+.spw-loader .spw-l-illus, .spw-loader .spw-l-skip { z-index: 3; }
+
+/* Questionnaire pages: the header logo was limited by the available width on phones; keep that same on-screen width */
+.q-head .brand-logo { max-width: calc(100vw - 182px); }
