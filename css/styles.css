@@ -3345,3 +3345,17 @@ h1, h2, h3, .sec-h2, .page-hero h1 {
 }
 .spw-br-logo { filter: drop-shadow(0 0 14px rgba(20,30,41,0.85)); }
 .spw-br-rule { animation: mcRuleIn 900ms cubic-bezier(0.22, 1, 0.36, 1) 2700ms forwards; }
+
+/* Dec 30 (8:01 PM): one smooth arc, no competing motion.
+   0-0.8s stage fades in | 0.2-3.6s lines draw evenly | 1.4-3.6s logo eases in | 3.5-4.4s lines settle back | 4.6-5.2s whole screen fades out */
+.spw-loader { transition: opacity 620ms cubic-bezier(0.45, 0, 0.25, 1); transform: none; }
+.spw-loader.is-leaving { opacity: 0; transform: none; }
+.mc-stage { transform: none; opacity: 0;
+  animation: mcStageIn 800ms cubic-bezier(0.45, 0, 0.25, 1) 0ms forwards, mcStageSettle 900ms cubic-bezier(0.45, 0, 0.25, 1) 3500ms forwards; }
+.mc-gpath { animation: mcDraw 3200ms cubic-bezier(0.45, 0.05, 0.3, 1) forwards; }
+.spw-brand-reveal { transform: translateY(6px); animation: mcBrandSoft 2200ms cubic-bezier(0.45, 0, 0.25, 1) 1400ms forwards; }
+.spw-br-rule { animation: mcRuleIn 1200ms cubic-bezier(0.45, 0, 0.25, 1) 2400ms forwards; }
+.spw-l-illus { animation: none; }
+@keyframes mcStageIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mcStageSettle { from { opacity: 1; } to { opacity: 0.38; } }
+@keyframes mcBrandSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
