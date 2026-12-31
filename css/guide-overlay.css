@@ -1282,3 +1282,26 @@
 .g-toggle-btn {
   border-radius: 4px !important;
 }
+
+/* LS-39: Palette 2 Private Bank Editorial visual harmony for Plan Check overlay */
+.guide-sheet {
+  background: #FCFCFA;
+  color: #131714;
+  border-color: #D4D6CE;
+  border-radius: 24px;
+  font-family: "Inter", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+.guide-head { background: #FCFCFA; border-bottom-color: #E2E4DC; }
+.guide-title, .guide-q, .guide-res-h, .guide-sheet h2, .guide-sheet h3 {
+  font-family: "Playfair Display", "Source Serif 4", Georgia, serif;
+  color: #131714;
+}
+.guide-mark { background: #1B2836; color: #CFA957; }
+.guide-pill { background: #CFA957; color: #131714; border-color: #1B2836; }
+.guide-pill:hover { background: #BE9745; }
+.guide-seg.is-done { background: #1B2836; }
+.guide-seg.is-now { background: #283824; }
+.guide-opt { border-radius: 16px; border-color: #D4D6CE; background: #FFFFFF; color: #131714; }
+.guide-opt:hover, .guide-opt.is-picked { border-color: #1B2836; background: #F1F1EB; }
+.guide-cta-primary, .guide-next-btn { background: #1B2836; color: #FCFCFA; border-radius: 50px; }
+.guide-cta-primary:hover, .guide-next-btn:hover { background: #283824; }
