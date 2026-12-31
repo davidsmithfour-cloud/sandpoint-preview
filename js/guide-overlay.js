@@ -514,7 +514,7 @@
   /* ---------- High-DPI Retina Canvas Renderer (~4.5s Paced Draw) ---------- */
   var activeAnim = null;
 
-  function renderMonteCarloChart(canvas, counterEl, sim, ghostBeforeSim, instant) {
+  function renderMonteCarloChart(canvas, counterEl, sim, ghostBeforeSim, instant, sandFrom) {
     if (activeAnim) {
       cancelAnimationFrame(activeAnim);
       activeAnim = null;
@@ -541,6 +541,8 @@
     function xAt(yr) { return padL + (yr / years) * plotW; }
     function yAt(v) { return padT + plotH - (Math.max(0, Math.min(sim.maxVal, v)) / sim.maxVal) * plotH; }
 
+    var viewSim = sim;
+    var sandSkipFail = false;
     function drawFrame(progress) {
       ctx.clearRect(0, 0, W, H);
       var maxYrFloat = progress * years;
@@ -553,7 +555,7 @@
       ctx.textBaseline = "middle";
       var ySteps = 4;
       for (var g = 0; g <= ySteps; g++) {
-        var valTick = (sim.maxVal * g) / ySteps;
+        var valTick = (viewSim.maxVal * g) / ySteps;
         var gy = yAt(valTick);
         if (g > 0) {
           ctx.strokeStyle = "#EEF1EE";
@@ -581,8 +583,8 @@
       ctx.restore();
 
       // Subtle retirement marker when accumulation comes first
-      if (sim.retireAt > 0 && sim.retireAt < years) {
-        var rx = xAt(sim.retireAt);
+      if (viewSim.retireAt > 0 && viewSim.retireAt < years) {
+        var rx = xAt(viewSim.retireAt);
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = "rgba(2, 92, 104, 0.22)";
@@ -596,7 +598,7 @@
         ctx.font = '500 12px "Atkinson Hyperlegible Next", sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        ctx.fillText("Retire " + (startAge + sim.retireAt), Math.min(Math.max(rx, padL + 30), W - padR - 30), padT + 2);
+        ctx.fillText("Retire " + (startAge + viewSim.retireAt), Math.min(Math.max(rx, padL + 30), W - padR - 30), padT + 2);
         ctx.restore();
       }
 
@@ -634,7 +636,7 @@
       if (maxYrFloat <= 0.02) return;
 
       // In After mode, softly render the Before 10th-90th range as a dashed comparison ghost
-      if (sim.mode === "after" && ghostBeforeSim) {
+      if (viewSim.mode === "after" && ghostBeforeSim) {
         ctx.save();
         ctx.beginPath();
         for (var gi = 0; gi <= maxYrInt; gi++) {
@@ -668,15 +670,15 @@
       // Soft shaded interquartile band (25th - 75th)
       ctx.beginPath();
       for (var i = 0; i <= maxYrInt; i++) {
-        var px = xAt(i), py = yAt(sim.p75[i]);
+        var px = xAt(i), py = yAt(viewSim.p75[i]);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       if (maxYrInt < years && frac > 0) {
-        ctx.lineTo(xAt(maxYrFloat), yAt(lerp(sim.p75[maxYrInt], sim.p75[maxYrInt + 1], frac)));
-        ctx.lineTo(xAt(maxYrFloat), yAt(lerp(sim.p25[maxYrInt], sim.p25[maxYrInt + 1], frac)));
+        ctx.lineTo(xAt(maxYrFloat), yAt(lerp(viewSim.p75[maxYrInt], viewSim.p75[maxYrInt + 1], frac)));
+        ctx.lineTo(xAt(maxYrFloat), yAt(lerp(viewSim.p25[maxYrInt], viewSim.p25[maxYrInt + 1], frac)));
       }
       for (var j = maxYrInt; j >= 0; j--) {
-        ctx.lineTo(xAt(j), yAt(sim.p25[j]));
+        ctx.lineTo(xAt(j), yAt(viewSim.p25[j]));
       }
       ctx.closePath();
       var bandGrad = ctx.createLinearGradient(0, padT, 0, zeroY);
@@ -691,14 +693,15 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       var copies = 3;
-      for (var p = 0; p < sim.paths.length; p++) {
-        var pts = sim.paths[p];
-        var fails = pts[years] < sim.startVal * 0.25;
+      for (var p = 0; p < viewSim.paths.length; p++) {
+        var pts = viewSim.paths[p];
+        var fails = pts[years] < viewSim.startVal * 0.25;
+        if (sandSkipFail && fails) continue;
         ctx.lineWidth = 1;
         var baseAlpha = fails ? 0.30 : 0.24;
         for (var c = 0; c < copies; c++) {
           var alpha = c === 0 ? baseAlpha : baseAlpha * 0.7;
-          var jit = c === 0 ? 0 : sim.maxVal * 0.012 * (c === 1 ? 1 : -1);
+          var jit = c === 0 ? 0 : viewSim.maxVal * 0.012 * (c === 1 ? 1 : -1);
           var seed = (p * 7 + c * 13) % 17;
           for (var k = 0; k < maxYrInt; k++) {
             var v0 = pts[k], v1 = pts[k + 1];
@@ -707,7 +710,7 @@
             ctx.beginPath();
             ctx.moveTo(xAt(k), yAt(Math.max(0, v0 + j0)));
             ctx.lineTo(xAt(k + 1), yAt(Math.max(0, v1 + j1)));
-            ctx.strokeStyle = fanPathColor((v0 + v1) * 0.5, sim.startVal, alpha, fails);
+            ctx.strokeStyle = fanPathColor((v0 + v1) * 0.5, viewSim.startVal, alpha, fails);
             ctx.stroke();
           }
           if (maxYrInt < years && frac > 0) {
@@ -716,7 +719,7 @@
             ctx.beginPath();
             ctx.moveTo(xAt(maxYrInt), yAt(va));
             ctx.lineTo(xAt(maxYrFloat), yAt(vc));
-            ctx.strokeStyle = fanPathColor((va + vc) * 0.5, sim.startVal, alpha, fails);
+            ctx.strokeStyle = fanPathColor((va + vc) * 0.5, viewSim.startVal, alpha, fails);
             ctx.stroke();
           }
         }
@@ -727,28 +730,28 @@
       ctx.lineWidth = 3.4;
       ctx.strokeStyle = "#0B6B6F";
       for (var mIdx = 0; mIdx <= maxYrInt; mIdx++) {
-        var mx = xAt(mIdx), my = yAt(sim.median[mIdx]);
+        var mx = xAt(mIdx), my = yAt(viewSim.median[mIdx]);
         if (mIdx === 0) ctx.moveTo(mx, my);
         else {
-          var pmx = xAt(mIdx - 1), pmy = yAt(sim.median[mIdx - 1]);
+          var pmx = xAt(mIdx - 1), pmy = yAt(viewSim.median[mIdx - 1]);
           var midx = (pmx + mx) * 0.5;
           ctx.bezierCurveTo(midx, pmy, midx, my, mx, my);
         }
       }
       if (maxYrInt < years && frac > 0) {
-        ctx.lineTo(xAt(maxYrFloat), yAt(lerp(sim.median[maxYrInt], sim.median[maxYrInt + 1], frac)));
+        ctx.lineTo(xAt(maxYrFloat), yAt(lerp(viewSim.median[maxYrInt], viewSim.median[maxYrInt + 1], frac)));
       }
       ctx.stroke();
 
       // Bold coral line along the bottom where paths have run out
       var anyZero = false;
-      for (var zp = 0; zp < sim.paths.length && !anyZero; zp++) {
-        for (var zy = 1; zy <= maxYrInt; zy++) { if (sim.paths[zp][zy] <= 0) { anyZero = true; break; } }
+      for (var zp = 0; zp < viewSim.paths.length && !anyZero; zp++) {
+        for (var zy = 1; zy <= maxYrInt; zy++) { if (viewSim.paths[zp][zy] <= 0) { anyZero = true; break; } }
       }
-      if (anyZero) {
+      if (anyZero && !sandSkipFail) {
         var zStart = years;
-        for (var zq = 0; zq < sim.paths.length; zq++) {
-          for (var zz = 1; zz <= maxYrInt; zz++) { if (sim.paths[zq][zz] <= 0) { if (zz < zStart) zStart = zz; break; } }
+        for (var zq = 0; zq < viewSim.paths.length; zq++) {
+          for (var zz = 1; zz <= maxYrInt; zz++) { if (viewSim.paths[zq][zz] <= 0) { if (zz < zStart) zStart = zz; break; } }
         }
         ctx.save();
         ctx.strokeStyle = "rgba(240, 128, 112, 0.95)";
@@ -765,6 +768,354 @@
         var yrNow = Math.round(maxYrFloat);
         counterEl.textContent = "Age " + (startAge + yrNow) + " · Year " + yrNow + " of " + years;
       }
+    }
+
+
+    /* LS-41: Before -> After transition. The failing Before paths loosen into fine
+       sand and sift downward; then the After view draws with its normal animation.
+       Visual only: no simulation values, text or results are touched. */
+    function startSandFall(sf) {
+      var bSim = sf.before;
+      var bYears = bSim.years;
+      function bx(yr) { return padL + (yr / bYears) * plotW; }
+      function by(v) { return padT + plotH - (Math.max(0, Math.min(bSim.maxVal, v)) / bSim.maxVal) * plotH; }
+      var zeroY = yAt(0);
+      var phone = (window.innerWidth || W) < 600;
+      var CAP = phone ? 1200 : 2500;
+      var copies = 3;
+
+      function pathRGB(val, startVal) {
+        var ratio = val / startVal;
+        var mint = [104, 200, 150], coral = [240, 128, 112], amber = [226, 176, 110];
+        if (ratio >= 0.45) return mint;
+        if (ratio >= 0.22) {
+          var t = (0.45 - ratio) / 0.23;
+          return [lerp(mint[0], amber[0], t), lerp(mint[1], amber[1], t), lerp(mint[2], amber[2], t)];
+        }
+        var t2 = Math.min(1, (0.22 - ratio) / 0.22);
+        return [lerp(amber[0], coral[0], t2), lerp(amber[1], coral[1], t2), lerp(amber[2], coral[2], t2)];
+      }
+
+      var rs = 0x9E3779B9;
+      function rnd() { rs |= 0; rs = (rs + 0x6D2B79F5) | 0; var t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+
+      var failIdx = [];
+      for (var fp = 0; fp < bSim.paths.length; fp++) {
+        if (bSim.paths[fp][bYears] < bSim.startVal * 0.25) failIdx.push(fp);
+      }
+
+      // Grain sites along every drawn copy of each failing path: [x, y, u (0..1 along time), r, g, b, weight]
+      var sites = [];
+      for (var fi = 0; fi < failIdx.length; fi++) {
+        var p = failIdx[fi];
+        var pts = bSim.paths[p];
+        for (var c = 0; c < copies; c++) {
+          var jit = c === 0 ? 0 : bSim.maxVal * 0.012 * (c === 1 ? 1 : -1);
+          var seed = (p * 7 + c * 13) % 17;
+          for (var k = 0; k < bYears; k++) {
+            var v0 = pts[k], v1 = pts[k + 1];
+            var j0 = (v0 > 0 && k > 0) ? jit * Math.sin(seed + k * 1.7) : 0;
+            var j1 = v1 > 0 ? jit * Math.sin(seed + (k + 1) * 1.7) : 0;
+            var x0 = bx(k), y0 = by(Math.max(0, v0 + j0));
+            var x1 = bx(k + 1), y1 = by(Math.max(0, v1 + j1));
+            var len = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+            var n = Math.max(1, Math.round(len / 1.7));
+            var col = pathRGB((v0 + v1) * 0.5, bSim.startVal);
+            for (var q = 0; q < n; q++) {
+              var u = (q + 0.5) / n;
+              sites.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, (k + u) / bYears, col[0], col[1], col[2], c === 0 ? 1 : 0.75]);
+            }
+          }
+        }
+      }
+      // Coral baseline where paths ran out sifts away with them.
+      var zStart = -1;
+      for (var zq = 0; zq < bSim.paths.length; zq++) {
+        for (var zz = 1; zz <= bYears; zz++) { if (bSim.paths[zq][zz] <= 0) { if (zStart < 0 || zz < zStart) zStart = zz; break; } }
+      }
+      if (zStart >= 0) {
+        var z0y = Math.max(0, zStart - 1);
+        var zx0 = bx(z0y), zx1 = bx(bYears);
+        var zn = Math.max(1, Math.round((zx1 - zx0) / 1.1));
+        for (var zqi = 0; zqi < zn; zqi++) {
+          var zu = (zqi + 0.5) / zn;
+          sites.push([zx0 + (zx1 - zx0) * zu, zeroY + (rnd() - 0.5) * 2.4, (z0y + (bYears - z0y) * zu) / bYears, 240, 128, 112, 1]);
+        }
+      }
+
+      var keep = sites.length > CAP ? CAP / sites.length : 1;
+      var N = keep < 1 ? CAP : sites.length;
+      var P_X0 = new Float32Array(N), P_Y0 = new Float32Array(N), P_VX = new Float32Array(N),
+          P_VY = new Float32Array(N), P_D = new Float32Array(N), P_L = new Float32Array(N),
+          P_S = new Float32Array(N), P_R = new Float32Array(N), P_G = new Float32Array(N),
+          P_B = new Float32Array(N), P_A = new Float32Array(N), P_PH = new Float32Array(N),
+          P_SW = new Float32Array(N);
+
+      var STAGGER = 720;    // ms over which the release front travels from the right end back to the start
+      var LIFE_MIN = 860, LIFE_VAR = 200;
+      function releaseAt(u, r) { return Math.pow(1 - u, 1.15) * STAGGER * 0.86 + r * STAGGER * 0.14; }
+      var acc = 0, m = 0;
+      for (var si = 0; si < sites.length && m < N; si++) {
+        if (keep < 1) { acc += keep; if (acc < 1) continue; acc -= 1; }
+        var st = sites[si];
+        P_X0[m] = st[0] + (rnd() - 0.5) * 1.0;
+        P_Y0[m] = st[1] + (rnd() - 0.5) * 1.0;
+        P_VX[m] = (rnd() - 0.5) * 16;
+        P_VY[m] = 3 + rnd() * 7;
+        // The depleted right-hand end loosens first; small irregularity keeps it natural.
+        P_D[m] = releaseAt(st[2], rnd());
+        P_L[m] = LIFE_MIN + rnd() * LIFE_VAR;
+        P_S[m] = 0.95 + rnd() * 0.75;
+        P_R[m] = st[3]; P_G[m] = st[4]; P_B[m] = st[5];
+        P_A[m] = st[6];
+        P_PH[m] = rnd() * 6.2832;
+        P_SW[m] = (rnd() - 0.5) * 9;   // slight sideways drift, px/s
+        P_VX[m] = 0;
+        m++;
+      }
+      N = m;
+
+      var SAND_END = STAGGER + LIFE_MIN + LIFE_VAR;  // 1780 ms, last grain gone
+      var AFTER_AT = 1300;                          // After begins as the last grains settle
+      var CROSS = 300;                              // ms the cleared Before dissolves into After
+      var afterOn = false, a0 = 0, aLast = 0;
+      var s0 = null;
+      var GRAV = 62; // px / s^2, gentle sift
+
+      // Failing segments, precomputed once: geometry, base alpha and base colour.
+      var segN = 0;
+      for (var fi0 = 0; fi0 < failIdx.length; fi0++) segN += copies * bYears;
+      var S_X0 = new Float32Array(segN), S_Y0 = new Float32Array(segN), S_X1 = new Float32Array(segN), S_Y1 = new Float32Array(segN);
+      var S_REL = new Float32Array(segN), S_A = new Float32Array(segN), S_R = new Uint8Array(segN), S_G = new Uint8Array(segN), S_B = new Uint8Array(segN);
+      (function () {
+        var q = 0;
+        for (var fi = 0; fi < failIdx.length; fi++) {
+          var p = failIdx[fi];
+          var pts = bSim.paths[p];
+          for (var c = 0; c < copies; c++) {
+            var alpha = c === 0 ? 0.30 : 0.30 * 0.7;
+            var jit = c === 0 ? 0 : bSim.maxVal * 0.012 * (c === 1 ? 1 : -1);
+            var seed = (p * 7 + c * 13) % 17;
+            for (var k = 0; k < bYears; k++) {
+              var v0 = pts[k], v1 = pts[k + 1];
+              var j0 = (v0 > 0 && k > 0) ? jit * Math.sin(seed + k * 1.7) : 0;
+              var j1 = v1 > 0 ? jit * Math.sin(seed + (k + 1) * 1.7) : 0;
+              var col = pathRGB((v0 + v1) * 0.5, bSim.startVal);
+              S_X0[q] = bx(k); S_Y0[q] = by(Math.max(0, v0 + j0));
+              S_X1[q] = bx(k + 1); S_Y1[q] = by(Math.max(0, v1 + j1));
+              S_REL[q] = releaseAt((k + 0.5) / bYears, 0.5);
+              S_A[q] = alpha;
+              S_R[q] = Math.round(col[0]); S_G[q] = Math.round(col[1]); S_B[q] = Math.round(col[2]);
+              q++;
+            }
+          }
+        }
+      })();
+      // Healthy-only Before picture, rendered once and reused every sand frame.
+      var baseSnap = document.createElement("canvas");
+      baseSnap.width = canvas.width;
+      baseSnap.height = canvas.height;
+      (function () {
+        var bctx = baseSnap.getContext("2d");
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var realCtx = ctx;
+        ctx = bctx;
+        viewSim = bSim;
+        sandSkipFail = true;
+        drawFrame(1);
+        sandSkipFail = false;
+        viewSim = sim;
+        ctx = realCtx;
+      })();
+      var S_KEY = new Int32Array(segN);
+      for (var sk = 0; sk < segN; sk++) S_KEY[sk] = (S_R[sk] << 17) | (S_G[sk] << 9) | (S_B[sk] << 1) | (S_A[sk] > 0.25 ? 1 : 0);
+      var AB = 10;
+      var bucketMap = new Map();
+
+      function drawErodingBefore(el) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(baseSnap, 0, 0);
+        ctx.restore();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 1;
+        bucketMap.forEach(function (arr) { arr.length = 0; });
+        for (var q2 = 0; q2 < segN; q2++) {
+          // The stroke loosens over the 320 ms before it lets go, while grains gather on it.
+          var f = (el - (S_REL[q2] - 320)) / 320;
+          if (f >= 1) continue;
+          var fade = f <= 0 ? 1 : 1 - f * f * (3 - 2 * f);
+          var lvl = Math.max(1, Math.round(fade * AB));
+          var key = S_KEY[q2] * (AB + 1) + lvl;
+          var arr = bucketMap.get(key);
+          if (!arr) { arr = []; bucketMap.set(key, arr); }
+          arr.push(q2);
+        }
+        bucketMap.forEach(function (list, key) {
+          if (!list.length) return;
+          var lvl = key % (AB + 1);
+          var k2 = (key - lvl) / (AB + 1);
+          var main = k2 & 1;
+          var bb = (k2 >> 1) & 255, gg = (k2 >> 9) & 255, rr = (k2 >> 17) & 255;
+          ctx.beginPath();
+          for (var li = 0; li < list.length; li++) {
+            var qi = list[li];
+            ctx.moveTo(S_X0[qi], S_Y0[qi]);
+            ctx.lineTo(S_X1[qi], S_Y1[qi]);
+          }
+          ctx.strokeStyle = "rgba(" + rr + "," + gg + "," + bb + "," + ((main ? 0.30 : 0.21) * lvl / AB).toFixed(3) + ")";
+          ctx.stroke();
+        });
+        if (zStart >= 0) {
+          var zf = el / (STAGGER + 200);
+          if (zf < 1) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(240, 128, 112, " + (0.95 * (1 - Math.max(0, zf))).toFixed(3) + ")";
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(bx(Math.max(0, zStart - 1)), zeroY);
+            ctx.lineTo(bx(bYears), zeroY);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Closed-form motion (time based, independent of frame rate).
+      // Grains are batched by colour and opacity so each frame needs only a few fills.
+      var GB = 16;
+      var grainBuckets = new Map();
+      var GX = new Float32Array(N), GY = new Float32Array(N);
+      function drawGrains(el, target) {
+        target.save();
+        target.beginPath();
+        target.rect(padL + 1, padT, plotW + padR - 2, plotH + 1);
+        target.clip();
+        grainBuckets.forEach(function (arr) { arr.n = 0; });
+        for (var i = 0; i < N; i++) {
+          var age = el - P_D[i];
+          var a, rr, gg, bb, x, y;
+          if (age <= 0) {
+            // Not yet loose: a grain gathers on the line as the stroke dissolves under it.
+            var pre = (age + 320) / 320;
+            if (pre <= 0) continue;
+            pre = Math.min(1, pre);
+            a = 0.68 * P_A[i] * pre * pre * (3 - 2 * pre);
+            rr = Math.round(P_R[i]); gg = Math.round(P_G[i]); bb = Math.round(P_B[i]);
+            x = P_X0[i]; y = P_Y0[i];
+          } else {
+            var life = age / P_L[i];
+            if (life >= 1) continue;
+            var ts = age / 1000;
+            var driftEase = ts * ts / (ts + 0.25);
+            x = P_X0[i] + P_SW[i] * driftEase + Math.sin(P_PH[i] + ts * 2.6) * 0.6 * Math.min(1, ts * 3);
+            y = P_Y0[i] + P_VY[i] * ts * Math.min(1, ts * 4) + 0.5 * GRAV * ts * ts;
+            var fadeIn = Math.min(1, age / 70);
+            var fo = life < 0.5 ? 1 : 1 - (life - 0.5) / 0.5;
+            fo = fo * fo * (3 - 2 * fo);
+            a = 0.78 * P_A[i] * fadeIn * fo;
+            if (a <= 0.012) continue;
+            var mix = Math.min(1, life * 1.4) * 0.85;
+            rr = Math.round((P_R[i] + (207 - P_R[i]) * mix) / 6) * 6;
+            gg = Math.round((P_G[i] + (169 - P_G[i]) * mix) / 6) * 6;
+            bb = Math.round((P_B[i] + (87 - P_B[i]) * mix) / 6) * 6;
+          }
+          var al = Math.max(1, Math.round(a * GB));
+          var key = ((rr << 16) | (gg << 8) | bb) * (GB + 1) + al;
+          var bk = grainBuckets.get(key);
+          if (!bk) { bk = { n: 0, idx: [] }; grainBuckets.set(key, bk); }
+          bk.idx[bk.n] = i; GX[i] = x; GY[i] = y; bk.n++;
+        }
+        grainBuckets.forEach(function (bk, key) {
+          if (!bk.n) return;
+          var al = key % (GB + 1);
+          var c = (key - al) / (GB + 1);
+          target.fillStyle = "rgba(" + (c >> 16) + "," + ((c >> 8) & 255) + "," + (c & 255) + "," + (al / GB).toFixed(3) + ")";
+          target.beginPath();
+          for (var j = 0; j < bk.n; j++) {
+            var gi = bk.idx[j];
+            target.rect(GX[gi], GY[gi], P_S[gi], P_S[gi]);
+          }
+          target.fill();
+        });
+        target.restore();
+      }
+
+      function afterProgress(ms) {
+        var raw = Math.min(1, ms / 4500);
+        var eased = raw < 0.5 ? (2 * raw * raw) * 0.35 + raw * 0.65 : (1 - Math.pow(-2 * raw + 2, 2) / 2) * 0.35 + raw * 0.65;
+        return Math.min(1, eased);
+      }
+
+      function sandTick(now) {
+        if (s0 === null) s0 = now;
+        var el = now - s0;
+
+        if (!afterOn && el >= AFTER_AT) {
+          afterOn = true;
+          drawBeforeOverlaySnapshot(el);
+          a0 = now;
+        }
+
+        if (!afterOn) {
+          drawErodingBefore(el);
+          drawGrains(el, ctx);
+          activeAnim = requestAnimationFrame(sandTick);
+          return;
+        }
+
+        // After view: identical frames to the normal After animation, driven by this one loop.
+        var ams = now - a0;
+        var prog = afterProgress(ams);
+        drawFrame(prog);
+        var since = now - a0;
+        if (since < CROSS) {
+          // The cleared Before, on a transparent snapshot, dissolves as the After view begins.
+          var cf = since / CROSS;
+          cf = cf * cf * (3 - 2 * cf);
+          drawBeforeOverlay(1 - cf);
+        }
+        if (el < SAND_END) drawGrains(el, ctx);
+        if (ams < 4500 || el < SAND_END) {
+          activeAnim = requestAnimationFrame(sandTick);
+        } else {
+          activeAnim = null;
+          drawFrame(1);
+        }
+      }
+
+      // Snapshot of the eroded Before, taken once at hand-off, for the crossfade.
+      var snap = null;
+      function drawBeforeOverlaySnapshot(el) {
+        snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        var sctx = snap.getContext("2d");
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var realCtx = ctx;
+        ctx = sctx;
+        drawErodingBefore(el);
+        ctx = realCtx;
+        viewSim = sim;
+      }
+      function drawBeforeOverlay(alpha) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(snap, 0, 0);
+        ctx.restore();
+      }
+
+      drawErodingBefore(0);
+      activeAnim = requestAnimationFrame(sandTick);
+    }
+
+    if (sandFrom && sandFrom.before && !instant && !REDUCE_MOTION) {
+      startSandFall(sandFrom);
+      return;
     }
 
     if (instant || REDUCE_MOTION) {
@@ -1515,6 +1866,7 @@
     var afterOutcomes = shell.querySelector("#g-after-outcomes");
 
     function showMode(mode, instant) {
+      var sandFromBefore = mode === "after" && state.chartMode === "before" && !instant && !REDUCE_MOTION;
       state.chartMode = mode;
       var sim = mode === "after" ? afterSim : beforeSim;
       var thru = " through age " + (currentAge() + horizonYears());
@@ -1534,7 +1886,8 @@
       toggleWrap.querySelectorAll(".g-toggle-btn").forEach(function (b) {
         b.classList.toggle("is-active", b.dataset.mode === mode);
       });
-      renderMonteCarloChart(canvas, counterEl, sim, mode === "after" ? beforeSim : null, instant);
+      renderMonteCarloChart(canvas, counterEl, sim, mode === "after" ? beforeSim : null, instant,
+        sandFromBefore ? { before: beforeSim } : null);
     }
 
     requestAnimationFrame(function () {
