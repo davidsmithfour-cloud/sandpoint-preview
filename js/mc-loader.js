@@ -19,7 +19,10 @@
   var seen = false;
   try { seen = sessionStorage.getItem("spw_mc_loader_v1") === "1"; } catch (e) {}
 
-  function unlock() { root.classList.remove("spw-lock"); }
+  function unlock() {
+    root.classList.remove("spw-lock");
+    root.classList.remove("spw-boot");
+  }
 
   if (reduced || (!forceReplay && seen)) {
     el.classList.add("is-gone");
@@ -129,19 +132,41 @@
     function resize() {
       var r = el.getBoundingClientRect();
       // Use layout size (unaffected by the sitewide zoom) for the bitmap
-      W = el.offsetWidth || Math.round(r.width);
-      H = el.offsetHeight || Math.round(r.height);
+      var nextW = el.offsetWidth || Math.round(r.width);
+      var nextH = el.offsetHeight || Math.round(r.height);
       dpr = 1; // 1x bitmap keeps compositing cheap on phones; the tiny grains stay soft
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
+      var nextBW = Math.round(nextW * dpr);
+      var nextBH = Math.round(nextH * dpr);
+      // WebKit can run this deferred script before the stylesheet (and the sitewide
+      // zoom) is applied, so the first measurement can be the unstyled size.
+      // Skip a no-op rewrite: assigning canvas.width clears the bitmap.
+      if (nextW === W && nextH === H && canvas.width === nextBW && canvas.height === nextBH) return false;
+      W = nextW;
+      H = nextH;
+      canvas.width = nextBW;
+      canvas.height = nextBH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       for (var k = 0; k < grains.length; k++) {
         var s = (small ? 0.8 : 0.9) + grains[k].depth * (small ? 1.0 : 1.3);
         grains[k].size = Math.min(2.2, s);
       }
+      return true;
+    }
+    function syncSize() {
+      if (!resize()) return;
+      if (sand) sand.redraw();
+      else draw(0);
     }
     resize();
-    window.addEventListener("resize", function () { resize(); if (sand) sand.redraw(); });
+    window.addEventListener("resize", syncSize);
+    // Catch the layout change when CSS arrives after this script, which does not
+    // always fire a window resize (seen in WebKit / iPhone Safari).
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(syncSize).observe(el); } catch (e) {}
+    }
+    window.addEventListener("load", syncSize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSize).catch(function () {});
+    requestAnimationFrame(function () { syncSize(); requestAnimationFrame(syncSize); });
 
     function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
     function duneY(x) {
