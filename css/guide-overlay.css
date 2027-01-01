@@ -1305,3 +1305,17 @@
 .guide-opt:hover, .guide-opt.is-picked { border-color: #1B2836; background: #F1F1EB; }
 .guide-cta-primary, .guide-next-btn { background: #1B2836; color: #FCFCFA; border-radius: 50px; }
 .guide-cta-primary:hover, .guide-next-btn:hover { background: #283824; }
+
+/* LS-44: Palette 1 — Refined Current for the Plan Check overlay */
+.guide-sheet { background: #FFFFFF; color: #1F2A1F; border-color: #DCE0D7; }
+.guide-head { background: #FFFFFF; border-bottom-color: #DCE0D7; }
+.guide-title, .guide-q, .guide-res-h, .guide-sheet h2, .guide-sheet h3 { color: #1F2A1F; }
+.guide-mark { background: #3B4A2F; color: #C8A148; }
+.guide-pill { background: #C8A148; color: #1B2416; border-color: #3B4A2F; }
+.guide-pill:hover { background: #B8923C; }
+.guide-seg.is-done { background: #3B4A2F; }
+.guide-seg.is-now { background: #495C3A; }
+.guide-opt { border-color: #DCE0D7; background: #FFFFFF; color: #1F2A1F; }
+.guide-opt:hover, .guide-opt.is-picked { border-color: #3B4A2F; background: #F6F7F4; }
+.guide-cta-primary, .guide-next-btn { background: #3B4A2F; color: #FFFFFF; }
+.guide-cta-primary:hover, .guide-next-btn:hover { background: #2C3922; }
