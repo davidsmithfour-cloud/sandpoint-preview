@@ -10,22 +10,22 @@
     try { seen = sessionStorage.getItem("spw_mc_loader_v1") === "1"; } catch (e) {}
     var reduced = false;
     try { reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-    if (!reduced && (replay || !seen)) document.documentElement.classList.add("spw-boot");
+    if (replay || !seen) document.documentElement.classList.add("spw-boot");
   } catch (e) {}
 })();
 </script>
 <style>
-html.spw-boot, html.spw-boot body { background: #141E29; }
+html.spw-boot, html.spw-boot body { background: #1B2515; }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Sandpoint Private Wealth</title>
 <meta name="description" content="Retirement income and tax planning for people age 55 and older, from Sandpoint Private Wealth.">
-<link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=20261230e">
-<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261230e">
-<link rel="shortcut icon" href="images/favicon.ico?v=20261230e">
-<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=20261230e">
-<meta name="theme-color" content="#1B2836">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=20261231b">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261231b">
+<link rel="shortcut icon" href="images/favicon.ico?v=20261231b">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=20261231b">
+<meta name="theme-color" content="#2C3922">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sandpoint Private Wealth">
 <meta property="og:title" content="Sandpoint Private Wealth">
@@ -41,16 +41,16 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AtkinsonNext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=20261230e">
-<link rel="stylesheet" href="css/guide-overlay.css?v=20261230e">
-<script src="js/nav.js?v=20261230e" defer></script>
-<script src="js/editorial-mobile.js?v=20261230e" defer></script>
-<script src="js/guide-overlay.js?v=20261230e" defer></script>
-<script src="js/home-intake.js?v=20261230e" defer></script>
-<script src="js/contact-booking.js?v=20261230e" defer></script>
-<script src="js/buttons.js?v=20261230e" defer></script>
-<script src="js/fan-anim.js?v=20261230e" defer></script>
-<script src="js/mc-loader.js?v=20261230e" defer></script>
+<link rel="stylesheet" href="css/styles.css?v=20261231b">
+<link rel="stylesheet" href="css/guide-overlay.css?v=20261231b">
+<script src="js/nav.js?v=20261231b" defer></script>
+<script src="js/editorial-mobile.js?v=20261231b" defer></script>
+<script src="js/guide-overlay.js?v=20261231b" defer></script>
+<script src="js/home-intake.js?v=20261231b" defer></script>
+<script src="js/contact-booking.js?v=20261231b" defer></script>
+<script src="js/buttons.js?v=20261231b" defer></script>
+<script src="js/fan-anim.js?v=20261231b" defer></script>
+<script src="js/mc-loader.js?v=20261231b" defer></script>
 </head>
 <body class="page-home">
 <div class="draft-gate" role="note">Preview: not yet live. Pending registration.</div>
@@ -58,7 +58,7 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html" aria-label="Sandpoint Private Wealth, home">
-      <img class="brand-logo" src="img/sandpoint-logo.svg?v=20261230e" alt="" width="1397" height="299">
+      <img class="brand-logo" src="img/sandpoint-logo.svg?v=20261231b" alt="" width="1397" height="299">
     </a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="nav-toggle-text">Menu</span></button>
     <a class="header-phone" href="tel:+15555555555" aria-label="Call us: [PLACEHOLDER] (555) 555-5555"><span class="call-label">Call:&nbsp;</span><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a>
@@ -90,26 +90,22 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
 <div class="spw-loader" id="spw-loader" role="presentation" aria-label="Sandpoint Private Wealth intro">
   <div class="mc-stage"></div>
   <div class="spw-brand-reveal">
-    <img class="spw-br-logo" src="img/sandpoint-logo-white.svg?v=20261230e" alt="Sandpoint Private Wealth" width="1397" height="299">
+    <img class="spw-br-logo" src="img/sandpoint-logo-white.svg?v=20261231b" alt="Sandpoint Private Wealth" width="1397" height="299">
     <div class="spw-br-rule"></div>
   </div>
-  <div class="spw-l-illus">Illustration only</div>
   <div class="spw-l-skip">Click or press any key to enter</div>
 </div>
 <section class="p2-hero" aria-labelledby="hero-h">
   <div class="p2-wrap p2-hero-grid">
     <div>
-      <h1 id="hero-h"><span class="h1-wide">Sandpoint Private Wealth helps you turn decades of work into a retirement plan built to&nbsp;last.</span><span class="h1-narrow">Retirement, planned clearly.</span></h1>
-      <p class="p2-hero-sub">Retirement income and tax planning for people age 55 and older in Scottsdale, Arizona.</p>
+      <h1 id="hero-h"><span class="h1-wide">Your savings deserve a custom plan.</span><span class="h1-narrow">Your savings deserve a custom plan.</span></h1>
       <a class="p2-pill-lg" href="start.html" data-cta="plan-check-hero">2-Minute Plan Check: See where your plan stands &rarr;</a>
-      <p class="p2-hero-note">No login or email needed.</p>
     </div>
     <div class="p2-connect" id="hero-book" aria-labelledby="hb-h">
       <p class="p2-eyebrow">Ready to talk?</p>
-      <h2 id="hb-h">Three ways to connect with the team</h2>
-      <ul class="p2-c-list" aria-label="Three ways to connect with the team">
-        <li><a class="p2-c-pill" href="contact.html?type=15#calendar"><span class="p2-c-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.2l1.6 4.2-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4.2 1.6V19a1.8 1.8 0 0 1-1.9 1.8A15.8 15.8 0 0 1 3.2 5.9 1.8 1.8 0 0 1 5 4Z"/></svg><span>15-min phone intro</span></span><span aria-hidden="true">&rsaquo;</span></a></li>
-        <li><a class="p2-c-pill" href="contact.html?type=30#calendar"><span class="p2-c-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>30-min introductory meeting</span></span><span aria-hidden="true">&rsaquo;</span></a></li>
+      <h2 id="hb-h">Two ways to connect with the team</h2>
+      <ul class="p2-c-list" aria-label="Two ways to connect with the team">
+        <li><a class="p2-c-pill" href="contact.html?type=30#calendar"><span class="p2-c-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Introductory meeting</span></span><span aria-hidden="true">&rsaquo;</span></a></li>
         <li><a class="p2-c-pill" href="contact.html#callback"><span class="p2-c-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6Z"/></svg><span>Ask the team to call you</span></span><span aria-hidden="true">&rsaquo;</span></a></li>
       </ul>
       <p class="p2-c-note">An introductory conversation to get acquainted, hear what&rsquo;s on your mind, and see if we&rsquo;re a good fit. No paperwork needed &mdash; spouse welcome.</p>
@@ -141,60 +137,6 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
   </div>
 </section>
 
-<div class="p2-wm-wrap" aria-hidden="true"><div class="p2-wm">How We Help &middot; How We Help &middot; How We Help</div></div>
-<section class="p2-zigzag" id="services-preview" aria-labelledby="srv-h">
-  <div class="p2-wrap">
-    <h2 class="visually-hidden" id="srv-h">How we can help</h2>
-    <div class="p2-zz-list">
-      <div class="p2-zz-row">
-        <div class="p2-zz-copy">
-          <p class="p2-eyebrow">Discipline 01</p>
-          <h3>Retirement income</h3>
-          <p>A clear sequence for where your monthly income comes from, and in what order.</p>
-          <a class="p2-zz-link" href="services.html#income">Explore retirement income &rarr;</a>
-        </div>
-        <div class="p2-zz-vis"><span class="p2-zz-num">01</span><span class="p2-zz-tag">Retirement income</span></div>
-      </div>
-      <div class="p2-zz-row rev">
-        <div class="p2-zz-copy">
-          <p class="p2-eyebrow">Discipline 02</p>
-          <h3>Tax planning</h3>
-          <p>Multi-year planning around Roth conversions, required withdrawals, and Social Security timing.</p>
-          <a class="p2-zz-link" href="services.html#tax">Explore tax planning &rarr;</a>
-        </div>
-        <div class="p2-zz-vis"><span class="p2-zz-num">02</span><span class="p2-zz-tag">Tax planning</span></div>
-      </div>
-      <div class="p2-zz-row">
-        <div class="p2-zz-copy">
-          <p class="p2-eyebrow">Discipline 03</p>
-          <h3>Estate &amp; legacy</h3>
-          <p>Working alongside your attorney so accounts, beneficiaries, and legal documents point the same way.</p>
-          <a class="p2-zz-link" href="services.html#estate">Explore estate coordination &rarr;</a>
-        </div>
-        <div class="p2-zz-vis"><span class="p2-zz-num">03</span><span class="p2-zz-tag">Estate &amp; legacy</span></div>
-      </div>
-      <div class="p2-zz-row rev">
-        <div class="p2-zz-copy">
-          <p class="p2-eyebrow">Discipline 04</p>
-          <h3>Medicare &amp; healthcare</h3>
-          <p>Planning ahead for Medicare premiums, IRMAA brackets, and long-term care costs.</p>
-          <a class="p2-zz-link" href="services.html#medicare">Explore healthcare planning &rarr;</a>
-        </div>
-        <div class="p2-zz-vis"><span class="p2-zz-num">04</span><span class="p2-zz-tag">Medicare &amp; healthcare</span></div>
-      </div>
-      <div class="p2-zz-row">
-        <div class="p2-zz-copy">
-          <p class="p2-eyebrow">Discipline 05</p>
-          <h3>Investment management</h3>
-          <p>Portfolios built to serve your withdrawal and tax plan, not the other way around.</p>
-          <a class="p2-zz-link" href="services.html#investments">Explore investment management &rarr;</a>
-        </div>
-        <div class="p2-zz-vis"><span class="p2-zz-num">05</span><span class="p2-zz-tag">Investment management</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="p2-fees" id="fiduciary" aria-labelledby="fid-h">
   <div class="p2-wrap">
     <p class="p2-eyebrow">How we serve you</p>
@@ -216,32 +158,6 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
   </div>
 </section>
 
-<section class="p2-process" id="process-preview" aria-labelledby="proc-h">
-  <div class="p2-wrap">
-    <p class="p2-eyebrow">Our process</p>
-    <h2 class="p2-h2" id="proc-h">A simple, clear process</h2>
-    <p class="p2-sub">Meet by phone or video from anywhere, or in person around the Scottsdale area at a private meeting room or in the comfort of your home once connected.</p>
-    <div class="p2-step-grid">
-      <div class="p2-step-card">
-        <div class="p2-step-n">01</div>
-        <h3>Introductory meeting</h3>
-        <p>We get acquainted, hear your situation and questions, explain how the team works, and decide together whether moving to Meeting 2 makes sense. No paperwork needed.</p>
-      </div>
-      <div class="p2-step-card">
-        <div class="p2-step-n">02</div>
-        <h3>Your personalized plan</h3>
-        <p>Once you decide to move forward, the team builds your personalized retirement and tax plan and walks you through every number in plain English.</p>
-      </div>
-      <div class="p2-step-card">
-        <div class="p2-step-n">03</div>
-        <h3>Staying on track</h3>
-        <p>Scheduled formal reviews each year, with direct conversations and quick check-ins in between as life and tax law change.</p>
-      </div>
-    </div>
-    <p style="margin-top:34px"><a class="p2-f-link" href="process.html">See the full process &rarr;</a></p>
-  </div>
-</section>
-
 <section class="p2-founder" id="founder-preview" aria-labelledby="fnd-h">
   <div class="p2-wrap p2-founder-grid">
     <div>
@@ -253,7 +169,7 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
       <a class="p2-f-link" href="about.html">Read full bio &rarr;</a>
     </div>
     <div class="p2-f-photo">
-      <img src="images/dave-portrait.jpg?v=20261230e" alt="David B. Smith IV, Founder &amp; Wealth Advisor" width="800" height="1000">
+      <img src="images/dave-portrait.jpg?v=20261231b" alt="David B. Smith IV, Founder &amp; Wealth Advisor" width="800" height="1000">
     </div>
   </div>
 </section>
@@ -275,7 +191,7 @@ html.spw-boot, html.spw-boot body { background: #141E29; }
   <div class="container">
     <div class="footer-grid">
       <div>
-        <p class="footer-wordmark"><img class="footer-logo" src="img/sandpoint-logo.svg?v=20261230e" alt="Sandpoint Private Wealth" width="1397" height="299"></p>
+        <p class="footer-wordmark"><img class="footer-logo" src="img/sandpoint-logo.svg?v=20261231b" alt="Sandpoint Private Wealth" width="1397" height="299"></p>
         <p>Phone: <a href="tel:+15555555555"><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a><br>
         Email: <span class="ph">[PLACEHOLDER: email]</span><br>
         Website: <span class="ph">[PLACEHOLDER: domain]</span><br>
