@@ -135,7 +135,7 @@
       points: [
         "Meet by video call or in person in Scottsdale.",
         "No paperwork or account statements needed for our first meeting.",
-        "15- or 30-minute introductory conversation to get acquainted and see if we are a good fit."
+        "An introductory meeting to get acquainted and see if we are a good fit."
       ]
     }
   };
@@ -1385,13 +1385,9 @@
     return '<div class="g-book-card" id="g-book-card">' +
       '<h4 class="g-book-h">Choose a time to meet the team</h4>' +
       '<div class="g-book-strip">' +
-        '<div class="g-book-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>15- or 30-min options</span></div>' +
+        '<div class="g-book-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Phone, video or in person</span></div>' +
         '<div class="g-book-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span>No paperwork needed</span></div>' +
         '<div class="g-book-perk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18l5-5 4 3 7-9"/></svg><span>See if we&rsquo;re a good fit</span></div>' +
-      '</div>' +
-      '<div class="g-format-row" role="group" aria-label="Preferred meeting length">' +
-        '<button type="button" class="g-format-btn' + (is15 ? " is-active" : "") + '" data-mtype="15">15-min phone intro</button>' +
-        '<button type="button" class="g-format-btn' + (!is15 ? " is-active" : "") + '" data-mtype="30">30-min introductory meeting</button>' +
       '</div>' +
       '<div class="g-format-row" id="g-format-row" role="group" aria-label="Preferred meeting format"' + (is15 ? ' hidden' : '') + '>' +
         '<button type="button" class="g-format-btn' + (state.meetingFormat !== "scottsdale" ? " is-active" : "") + '" data-format="video">Video call</button>' +
@@ -1838,7 +1834,7 @@
         ? '<div class="g-first-book" id="g-first-book"><a class="g-first-book-btn" href="start-resources.html">Explore public retirement resources &rarr;</a></div>'
         : '<div class="g-first-book" id="g-first-book">' +
             '<a class="g-first-book-btn" id="g-first-book-cta" href="' + contactHref("30") + '">Choose a time to meet &rarr;</a>' +
-            '<p class="g-first-book-sub">Start with a 15- or 30-minute introductory conversation to see if building your real plan with our team makes sense. &middot; No paperwork needed</p>' +
+            '<p class="g-first-book-sub">Start with an introductory meeting to see if building your real plan with our team makes sense. &middot; No paperwork needed</p>' +
           '</div>') +
       '<div id="g-after-extras" hidden style="display:none;flex-direction:column;gap:0.9rem;"></div>' +
       (incomeStepApplies() && state.incomeDone && state.income > 0

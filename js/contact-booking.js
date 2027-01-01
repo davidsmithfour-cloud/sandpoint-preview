@@ -19,13 +19,13 @@
 
   var TYPE_INFO = {
     "15": {
-      label: "15-minute phone intro",
+      label: "Introductory meeting by phone",
       desc: "A brief introductory call to hear what prompted you to reach out and answer any initial questions about how we work.",
       slots: ["9:00 AM", "10:00 AM", "1:30 PM", "3:00 PM"]
     },
     "30": {
-      label: "30-minute introductory meeting",
-      desc: "By video or in person in the Scottsdale area — we get to know your situation, hear what matters most to you, explain how our team works, and decide together whether building a full plan makes sense.",
+      label: "Introductory meeting",
+      desc: "By phone or video, or in person in the Scottsdale area — we get to know your situation, hear what matters most to you, explain how our team works, and decide together whether we are a good fit.",
       slots: ["9:00 AM", "10:30 AM", "1:30 PM", "3:00 PM"]
     }
   };
@@ -128,7 +128,7 @@
   }
 
   function setType(type) {
-    state.type = type === "15" ? "15" : "30";
+    state.type = "30";
     tabBtns.forEach(function (b) {
       var active = b.getAttribute("data-cal-type") === state.type;
       b.classList.toggle("is-active", active);
@@ -295,7 +295,7 @@
     var params = new URLSearchParams(window.location.search);
     var pType = params.get("type");
     var pFmt = params.get("format");
-    if (pType === "15" || pType === "30") state.type = pType;
+    if (pType === "15" || pType === "30") state.type = "30";
     if (pFmt === "scottsdale" || pFmt === "in-person") state.format = "scottsdale";
     if (pFmt === "video") state.format = "video";
 
@@ -308,7 +308,7 @@
       var banner = document.getElementById("guide-handoff");
       if (banner) {
         var bits = [];
-        bits.push(state.type === "15" ? "15-minute phone intro" : (state.format === "scottsdale" ? "30-minute introductory meeting (in person, Scottsdale area)" : "30-minute introductory meeting (Video call)"));
+        bits.push(state.format === "scottsdale" ? "Introductory meeting (in person, Scottsdale area)" : "Introductory meeting");
         if (params.get("age")) bits.push("Age " + params.get("age"));
         if (params.get("assets") && ASSET_LABELS[params.get("assets")]) bits.push(ASSET_LABELS[params.get("assets")]);
         if (params.get("priority") && PRIORITY_LABELS[params.get("priority")]) bits.push("Focus: " + PRIORITY_LABELS[params.get("priority")]);
