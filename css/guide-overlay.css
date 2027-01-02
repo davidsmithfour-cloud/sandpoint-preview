@@ -1319,3 +1319,226 @@
 .guide-opt:hover, .guide-opt.is-picked { border-color: #3B4A2F; background: #F6F7F4; }
 .guide-cta-primary, .guide-next-btn { background: #3B4A2F; color: #FFFFFF; }
 .guide-cta-primary:hover, .guide-next-btn:hover { background: #2C3922; }
+
+
+/* ==========================================================================
+   LS-47 (Jan 2, 2027): Plan Check cleanup — full-height sheet, sticky action
+   bar, Acorns-style results chart. Appended last so it wins over older rules.
+   Sizes are CSS px inside html{zoom:0.7}; 69px CSS ≈ 48px on screen.
+   ========================================================================== */
+.guide-sheet,
+.guide-sheet.is-open {
+  top: calc(0.5rem / 0.7);
+  bottom: calc(0.5rem / 0.7);
+  height: auto;
+  max-height: none;
+  border-radius: 26px;
+}
+.guide-thread { flex: 1 1 auto; min-height: 0; }
+.guide-foot, .guide-foot[hidden] { display: none !important; }
+.guide-sub { display: none; }
+
+/* Compact header */
+.guide-head { padding: 0.8rem 1.1rem 0.7rem; gap: 0.5rem; }
+.guide-facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.guide-facts::-webkit-scrollbar { display: none; }
+.guide-fact-pill { flex: 0 0 auto; white-space: nowrap; }
+
+/* Sticky bottom action bar */
+.guide-actionbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #E6EAE3;
+  box-shadow: 0 -8px 20px rgba(31, 42, 31, 0.04);
+}
+.gab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 69px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid #38462F;
+  background: #38462F;
+  color: #FFFFFF;
+  transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.gab-btn[hidden] { display: none !important; }
+.gab-btn:active { transform: scale(0.985); }
+.gab-btn:focus-visible { outline: 3px solid #A5822F; outline-offset: 2px; }
+.gab-btn--plan { background: #38462F; border-color: #38462F; color: #FFFFFF; box-shadow: 0 6px 16px rgba(56, 70, 47, 0.18); }
+.gab-btn--plan:hover { background: #2C3922; }
+.gab-btn--book { background: #A5822F; border-color: #A5822F; color: #FFFFFF; }
+.gab-btn--book:hover { background: #8F6F26; border-color: #8F6F26; }
+.gab-btn--book.gab-btn--secondary { background: #FFFFFF; border-color: #C9D0C4; color: #1F2A1F; }
+.gab-btn--book.gab-btn--secondary:hover { border-color: #38462F; background: #F6F7F4; }
+
+/* Question screens: one clean card, no chat history */
+.guide-thread .g-msg--user, .guide-thread .g-bubble--bot { }
+.g-step-card { border-radius: 22px; }
+.g-chip { min-height: 69px; border-radius: 16px; transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
+.g-chip:active { transform: scale(0.985); }
+
+/* Results: Acorns-style card */
+.g-chart-shell { gap: 0.8rem; }
+.guide-sheet.is-results .g-acorn-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E6EAE3 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 10px 30px rgba(31, 42, 31, 0.07), 0 1px 2px rgba(31, 42, 31, 0.04) !important;
+  padding: 1.1rem 1rem 0.9rem;
+}
+.g-ac-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.2rem; padding: 0 0.35rem; }
+.g-ac-state {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #5C685C;
+}
+.g-acorn-card.is-after .g-ac-state { color: #1F8A50; }
+.g-ac-num {
+  margin: 0.35rem 0 0;
+  padding: 0 0.35rem;
+  font-family: "Inter", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-size: 2.9rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: #1F2A1F;
+  font-variant-numeric: tabular-nums;
+}
+.g-ac-sub { margin: 0.15rem 0 0.2rem; padding: 0 0.35rem; font-size: 1.0625rem; color: #5C685C; }
+.guide-sheet.is-results .g-canvas-wrap { aspect-ratio: auto; height: 250px; min-height: 0; }
+.g-ac-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; padding: 0.45rem 0.35rem 0; }
+.g-ac-leg { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 1rem; color: #5C685C; }
+.g-ac-leg[hidden] { display: none !important; }
+.g-ac-sw { display: inline-block; width: 1.3rem; height: 0.7rem; border-radius: 4px; }
+.g-ac-sw--line { height: 0.28rem; border-radius: 3px; background: #4F6654; }
+.is-after .g-ac-sw--line { background: #1F9D5A; }
+.g-ac-sw--band { background: linear-gradient(180deg, rgba(122,146,124,0.45), rgba(160,176,160,0.15)); }
+.is-after .g-ac-sw--band { background: linear-gradient(180deg, rgba(62,184,116,0.5), rgba(120,214,160,0.15)); }
+.g-ac-sw--ghost { background: rgba(120,132,122,0.12); border: 1px dashed rgba(110,122,112,0.55); }
+
+/* Segmented Before/After control */
+.g-seg { display: inline-flex; padding: 4px; gap: 2px; background: #F1F3EF; border-radius: 999px; }
+.g-seg[hidden] { display: none !important; }
+.g-seg-btn {
+  min-height: 56px;
+  min-width: 6.2rem;
+  padding: 0.3rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3F4A3B;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.g-seg-btn.is-active { background: #FFFFFF; color: #1F2A1F; box-shadow: 0 1px 4px rgba(31, 42, 31, 0.12); }
+.g-seg-btn:focus-visible { outline: 3px solid #A5822F; outline-offset: 2px; }
+
+/* Compliance caption: present, small, quiet, directly under the chart */
+.guide-sheet .g-caption { font-size: 0.9375rem; line-height: 1.4; color: #6B756B; padding: 0 0.4rem; }
+
+.g-after-extras { display: flex; flex-direction: column; gap: 0.8rem; animation: gFadeUp 0.4s ease both; }
+.g-after-extras[hidden] { display: none !important; }
+.g-after-extras .g-after-outcomes { border-left-width: 1px; border-radius: 20px; border-color: #E6EAE3; background: #F6F7F4; }
+.g-income-note { margin: 0; font-size: 0.9375rem; line-height: 1.4; color: #6B756B; padding: 0 0.4rem; }
+
+@media (max-width: 979px) {
+  .guide-sheet, .guide-sheet.is-open { left: calc(0.5rem / 0.7); right: calc(0.5rem / 0.7); }
+}
+@media (max-width: 380px) {
+  .guide-sheet.is-results .g-canvas-wrap { height: 215px; }
+  .g-ac-num { font-size: 2.6rem; }
+  .guide-head { padding: 0.65rem 0.9rem 0.55rem; }
+}
+@media (max-height: 600px) and (max-width: 979px) {
+  .guide-sheet.is-results .g-canvas-wrap { height: 200px; }
+}
+@media (min-width: 980px) {
+  .guide-sheet, .guide-sheet.is-open {
+    top: auto;
+    bottom: calc(1.15rem / 0.7);
+    max-height: none;
+  }
+  .guide-sheet.is-open { top: 10.6rem; }
+  .guide-sheet.is-results .g-canvas-wrap { height: 270px; }
+  .guide-actionbar { flex-direction: row-reverse; }
+  .guide-actionbar .gab-btn { flex: 1 1 0; }
+}
+
+/* LS-47 polish pass 2 */
+.guide-title { white-space: nowrap; }
+@media (max-width: 360px) { .guide-title { font-size: 1.45rem; } }
+.guide-actionbar.has-plan { flex-direction: row; align-items: stretch; }
+.guide-actionbar.has-plan .gab-btn { padding-left: 0.6rem; padding-right: 0.6rem; }
+.guide-actionbar.has-plan .gab-btn--plan { flex: 0.8 1 0; }
+.guide-actionbar.has-plan .gab-btn--book { flex: 1.2 1 0; }
+.g-seg-btn { min-height: 62px; }
+.guide-sheet.is-results .g-canvas-wrap { height: 240px; }
+@media (max-width: 380px) { .guide-sheet.is-results .g-canvas-wrap { height: 210px; } }
+
+/* LS-47 polish pass 3 */
+.guide-title { white-space: normal; }
+.guide-brand { flex: 1 1 auto; }
+.guide-title-wrap { flex: 1 1 auto; }
+@media (max-width: 360px) {
+  .guide-title { font-size: 1.3rem; }
+  .guide-badge { width: 2rem; height: 2rem; }
+  .guide-icon-btn { min-width: 2.9rem; padding: 0 0.55rem; }
+}
+.guide-sheet:not(.is-results) .guide-thread .g-step-active { margin-top: auto; margin-bottom: auto; }
+.guide-sheet.is-results .guide-facts { margin-top: 0; }
+@media (max-width: 380px) {
+  .guide-sheet.is-results .guide-head { padding-top: 0.5rem; padding-bottom: 0.45rem; gap: 0.35rem; }
+  .guide-sheet.is-results .g-canvas-wrap { height: 170px; }
+  .guide-sheet.is-results .g-acorn-card { padding: 0.8rem 0.85rem 0.7rem; }
+  .guide-sheet.is-results .g-ac-num { font-size: 2.3rem; }
+  .guide-sheet.is-results .guide-thread { padding-top: 0.7rem; gap: 0.6rem; }
+  .guide-actionbar { padding-top: 0.55rem; padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* LS-47 polish pass 4: keep the caption clear of the action bar on small phones */
+@media (max-width: 380px) { .guide-sheet.is-results .g-canvas-wrap { height: 150px; } .guide-sheet.is-results .g-ac-legend { padding-top: 0.25rem; } }
+
+@media (max-width: 380px) { .guide-sheet.is-results .g-canvas-wrap { height: 124px; } .guide-sheet.is-results .g-ac-num { font-size: 2.1rem; } .guide-sheet.is-results .g-seg-btn { min-height: 56px; } }
+
+@media (max-width: 380px) { .guide-sheet.is-results .g-ac-legend { display: none; } .guide-sheet.is-results .g-canvas-wrap { height: 150px; } }
+
+/* LS-47 polish pass 5: softer cut-off on the answer pills, one-line "See the plan" */
+.guide-facts {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+.guide-actionbar.has-plan .gab-btn--plan { white-space: nowrap; }
+@media (max-width: 430px) {
+  .g-seg:not([hidden]) ~ .g-ac-state { display: none; }
+}
+
+/* LS-47 polish pass 6: on the smallest phones, don't leave a sliced heading above the action bar */
+@media (max-width: 380px) {
+  .guide-sheet.is-results .g-after-extras { margin-top: 3.6rem; }
+}
