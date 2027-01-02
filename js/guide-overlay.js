@@ -1401,13 +1401,17 @@
 
   /* ---------- Overlay DOM Shell ---------- */
   var backdropEl, sheetEl, pillEl, threadEl, segsEl, stepTxtEl, factsEl, inputEl, footEl;
+  var barEl, barPlanBtn, barBookLink, chartCtl = null;
   var currentStepId = null;
 
   function positionDesktopSheet() {
     if (!sheetEl) return;
     if (window.innerWidth >= 980) {
       var hdr = document.querySelector(".site-header");
-      var topPx = hdr ? Math.max(16, Math.round(hdr.getBoundingClientRect().bottom + 12)) : 16;
+      // getBoundingClientRect is in on-screen px; CSS px are scaled by html{zoom:0.7}.
+      var z = sheetEl.offsetWidth ? (sheetEl.getBoundingClientRect().width / sheetEl.offsetWidth) : 1;
+      if (!z || !isFinite(z)) z = 1;
+      var topPx = hdr ? Math.max(16, Math.round(hdr.getBoundingClientRect().bottom / z + 14)) : 16;
       sheetEl.style.top = topPx + "px";
     } else {
       sheetEl.style.top = "";
@@ -1451,6 +1455,10 @@
         '<div class="guide-facts" id="guide-facts" hidden></div>' +
       '</div>' +
       '<div class="guide-thread" id="guide-thread" aria-live="polite"></div>' +
+      '<div class="guide-actionbar" id="guide-actionbar">' +
+        '<button type="button" class="gab-btn gab-btn--plan" id="g-after-cta" hidden>See the plan</button>' +
+        '<a class="gab-btn gab-btn--book" id="g-bar-book" href="contact.html#calendar">Schedule an introductory call</a>' +
+      '</div>' +
       '<div class="guide-foot">' +
         '<form class="guide-form" id="guide-form" autocomplete="off">' +
           '<label class="visually-hidden" for="guide-input">Tell us your situation in your own words</label>' +
@@ -1476,6 +1484,13 @@
     factsEl = sheetEl.querySelector("#guide-facts");
     inputEl = sheetEl.querySelector("#guide-input");
     footEl = sheetEl.querySelector(".guide-foot");
+    barEl = sheetEl.querySelector("#guide-actionbar");
+    barPlanBtn = sheetEl.querySelector("#g-after-cta");
+    barBookLink = sheetEl.querySelector("#g-bar-book");
+    if (footEl) footEl.hidden = true;
+    barPlanBtn.addEventListener("click", function () {
+      if (chartCtl && chartCtl.revealAfter) chartCtl.revealAfter();
+    });
 
     sheetEl.querySelector("#guide-min-btn").addEventListener("click", minimizeGuide);
     sheetEl.querySelector("#guide-close-btn").addEventListener("click", closeGuide);
@@ -1644,6 +1659,7 @@
   function renderNextStep() {
     clearActiveStepBlocks();
     updateHeaderProgress();
+    updateActionBar();
 
     var rem = remainingSteps();
     if (rem.length === 0) {
@@ -1687,7 +1703,6 @@
       if (btn.hasAttribute("data-choice-skip")) {
         if (stepId === "income") { state.income = null; state.incomeDone = true; state.incomeLabel = null; }
         state.answeredOrder.push(stepId);
-        appendUserBubble("Skip");
         renderNextStep();
         return;
       }
@@ -1703,7 +1718,6 @@
       if (!chosen) return;
       chosen.apply();
       state.answeredOrder.push(stepId);
-      appendUserBubble(chosen.label);
       renderNextStep();
     });
 
@@ -1711,7 +1725,6 @@
       e.preventDefault();
       var txt = (otherInput.value || "").trim();
       if (!txt) return;
-      appendUserBubble(txt);
       if (stepId === "income") {
         var inc = parseIncomeText(txt);
         if (inc) {
@@ -1776,12 +1789,269 @@
     }
   }
 
-  /* ---------- Elevated Acorns-Style Before / After Chart Experience ---------- */
+
+  /* ---------- LS-47: Acorns-style chart renderer (visual only; uses the same sim arrays) ---------- */
+  var acornAnim = null;
+  function renderAcornsChart(canvas, sim, ghostBeforeSim, instant, morphFrom) {
+    if (acornAnim) { cancelAnimationFrame(acornAnim); acornAnim = null; }
+    if (activeAnim) { cancelAnimationFrame(activeAnim); activeAnim = null; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var rect = canvas.getBoundingClientRect();
+    var W = Math.max(240, Math.round(rect.width || 600));
+    var H = Math.max(150, Math.round(rect.height || 260));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var years = sim.years;
+    var startAge = state.age || 60;
+    var narrow = W < 380;
+    var padL = narrow ? 14 : 18;
+    var padR = narrow ? 16 : 22;
+    var padT = 16;
+    var padB = 34;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var baseY = padT + plotH;
+    function xAt(yr) { return padL + (yr / years) * plotW; }
+    function yAt(v) { return padT + plotH - (Math.max(0, Math.min(sim.maxVal, v)) / sim.maxVal) * plotH; }
+
+    var isAfter = sim.mode === "after";
+    var FONT = '"Inter", "Atkinson Hyperlegible Next", system-ui, sans-serif';
+
+    // Sample a series into [x, y] points up to progress (0..1 of the timeline), optionally morphed from another series.
+    // Visual-only smoothing (display curve); headline numbers and results use the raw arrays.
+    var smoothCache = [];
+    function smoothed(arr) {
+      for (var c = 0; c < smoothCache.length; c++) if (smoothCache[c][0] === arr) return smoothCache[c][1];
+      var out = arr.slice();
+      for (var pass = 0; pass < 2; pass++) {
+        var src = out.slice();
+        for (var i = 1; i < src.length - 1; i++) out[i] = src[i - 1] * 0.25 + src[i] * 0.5 + src[i + 1] * 0.25;
+      }
+      smoothCache.push([arr, out]);
+      return out;
+    }
+    function pts(arr0, fromArr0, m, prog) {
+      var arr = smoothed(arr0);
+      var fromArr = fromArr0 ? smoothed(fromArr0) : null;
+      var maxF = prog * years;
+      var mi = Math.floor(maxF), fr = maxF - mi;
+      var out = [];
+      function val(i) { var v = arr[i]; if (fromArr && m < 1) v = lerp(fromArr[i], v, m); return v; }
+      function valF() {
+        var a = lerp(arr[mi], arr[Math.min(years, mi + 1)], fr);
+        if (fromArr && m < 1) a = lerp(lerp(fromArr[mi], fromArr[Math.min(years, mi + 1)], fr), a, m);
+        return a;
+      }
+      for (var i = 0; i <= mi; i++) out.push([xAt(i), yAt(val(i))]);
+      if (mi < years && fr > 0) out.push([xAt(maxF), yAt(valF())]);
+      return out;
+    }
+    function smooth(p, move) {
+      if (!p.length) return;
+      if (move) ctx.moveTo(p[0][0], p[0][1]); else ctx.lineTo(p[0][0], p[0][1]);
+      for (var i = 1; i < p.length; i++) {
+        var a = p[i - 1], b = p[i];
+        var cx = (a[0] + b[0]) / 2;
+        ctx.bezierCurveTo(cx, a[1], cx, b[1], b[0], b[1]);
+      }
+    }
+    function band(hi, lo, fill) {
+      if (hi.length < 2) return;
+      ctx.beginPath();
+      smooth(hi, true);
+      var rl = lo.slice().reverse();
+      smooth(rl, false);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    // Sand grains: released from the Before band, drift down and fade (subtle, calm).
+    var grains = null;
+    if (morphFrom && !REDUCE_MOTION) {
+      grains = [];
+      var rs = 12345;
+      function rnd() { rs = (rs * 1664525 + 1013904223) % 4294967296; return rs / 4294967296; }
+      var count = narrow ? 90 : 150;
+      for (var g = 0; g < count; g++) {
+        var yr = rnd() * years;
+        var i0 = Math.floor(yr), f0 = yr - i0;
+        var hi = lerp(morphFrom.p90[i0], morphFrom.p90[Math.min(years, i0 + 1)], f0);
+        var lo = lerp(morphFrom.p10[i0], morphFrom.p10[Math.min(years, i0 + 1)], f0);
+        var v = lerp(lo, hi, rnd());
+        grains.push({ x: xAt(yr), y: yAt(v), vx: (rnd() - 0.5) * 10, vy: 30 + rnd() * 70, d: rnd() * 0.45, s: 1 + rnd() * 1.6, warm: rnd() < 0.35 });
+      }
+    }
+
+    function draw(prog, m, tSec) {
+      ctx.clearRect(0, 0, W, H);
+      var from = morphFrom;
+      var mm = from ? m : 1;
+
+      // Baseline hairline
+      ctx.strokeStyle = "#ECEFEA";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, baseY + 0.5);
+      ctx.lineTo(W - padR, baseY + 0.5);
+      ctx.stroke();
+
+      // Age labels
+      ctx.fillStyle = "#8A948A";
+      ctx.font = "500 13px " + FONT;
+      ctx.textBaseline = "top";
+      var nT = W < 420 ? 3 : 5;
+      var ticks = [];
+      for (var t = 0; t < nT; t++) ticks.push(Math.round((years * t) / (nT - 1)));
+      ticks = ticks.filter(function (v, i, a) { return a.indexOf(v) === i; });
+      for (var k = 0; k < ticks.length; k++) {
+        var tx = xAt(ticks[k]);
+        ctx.textAlign = k === 0 ? "left" : (k === ticks.length - 1 ? "right" : "center");
+        ctx.fillText(k === 0 ? "Age " + startAge : (k === ticks.length - 1 ? "Age " + (startAge + ticks[k]) : String(startAge + ticks[k])), tx, baseY + 11);
+      }
+
+      // Retirement marker: tiny dot on baseline
+      if (sim.retireAt > 0 && sim.retireAt < years) {
+        var rx = xAt(sim.retireAt);
+        ctx.fillStyle = "#C3CBC0";
+        ctx.beginPath(); ctx.arc(rx, baseY, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "600 12px " + FONT;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.lineWidth = 5;
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "rgba(255,255,255,0.92)";
+        ctx.strokeText("Retire " + (startAge + sim.retireAt), rx, baseY - 7);
+        ctx.fillStyle = "#6B756B";
+        ctx.fillText("Retire " + (startAge + sim.retireAt), rx, baseY - 7);
+      }
+
+      // Ghost of the Before range in After view (fades in with the morph)
+      if (isAfter && ghostBeforeSim && mm > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (mm - 0.05) / 0.6);
+        var gHi = pts(ghostBeforeSim.p90, null, 1, prog), gLo = pts(ghostBeforeSim.p10, null, 1, prog);
+        band(gHi, gLo, "rgba(120, 132, 122, 0.10)");
+        ctx.setLineDash([3, 5]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(110, 122, 112, 0.45)";
+        ctx.beginPath(); smooth(gHi, true); ctx.stroke();
+        ctx.beginPath(); smooth(gLo, true); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Outer band (10th–90th), soft gradient
+      var hiP = pts(sim.p90, from ? from.p90 : null, mm, prog);
+      var loP = pts(sim.p10, from ? from.p10 : null, mm, prog);
+      var grad = ctx.createLinearGradient(0, padT, 0, baseY);
+      if (isAfter && mm > 0.5 || (isAfter && !from)) {
+        grad.addColorStop(0, "rgba(62, 184, 116, 0.40)");
+        grad.addColorStop(1, "rgba(120, 214, 160, 0.10)");
+      } else {
+        grad.addColorStop(0, "rgba(122, 146, 124, 0.34)");
+        grad.addColorStop(1, "rgba(160, 176, 160, 0.08)");
+      }
+      if (isAfter && from && mm <= 0.5) {
+        grad = ctx.createLinearGradient(0, padT, 0, baseY);
+        grad.addColorStop(0, "rgba(122, 146, 124, 0.34)");
+        grad.addColorStop(1, "rgba(160, 176, 160, 0.08)");
+      }
+      band(hiP, loP, grad);
+
+      // Inner band (25th–75th), slightly stronger
+      var iHi = pts(sim.p75, from ? from.p75 : null, mm, prog);
+      var iLo = pts(sim.p25, from ? from.p25 : null, mm, prog);
+      var innerCol = (isAfter && (mm > 0.5 || !from)) ? "rgba(52, 170, 106, 0.22)" : "rgba(104, 128, 106, 0.18)";
+      band(iHi, iLo, innerCol);
+
+      // Median line
+      var med = pts(sim.median, from ? from.median : null, mm, prog);
+      var lineCol = (isAfter && (mm > 0.5 || !from)) ? "#1F9D5A" : "#4F6654";
+      if (med.length > 1) {
+        ctx.save();
+        ctx.lineWidth = narrow ? 3.6 : 4.2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = lineCol;
+        ctx.beginPath(); smooth(med, true); ctx.stroke();
+        var end = med[med.length - 1];
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(end[0], end[1], narrow ? 5.5 : 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = lineCol;
+        ctx.beginPath(); ctx.arc(end[0], end[1], narrow ? 3.6 : 4.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Sand grains
+      if (grains && tSec !== undefined) {
+        ctx.save();
+        for (var q = 0; q < grains.length; q++) {
+          var gr = grains[q];
+          var lt = tSec - gr.d;
+          if (lt <= 0) continue;
+          var life = 1.25;
+          if (lt > life) continue;
+          var a2 = 1 - lt / life;
+          var gx = gr.x + gr.vx * lt + Math.sin(lt * 6 + q) * 1.5;
+          var gy = gr.y + gr.vy * lt + 60 * lt * lt;
+          if (gy > baseY + 6) continue;
+          ctx.globalAlpha = 0.55 * a2;
+          ctx.fillStyle = gr.warm ? "#D8BE86" : "#9DB59F";
+          ctx.beginPath(); ctx.arc(gx, gy, gr.s, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    if (instant || REDUCE_MOTION) { draw(1, 1); return; }
+
+    var t0 = null;
+    if (morphFrom) {
+      var MORPH = 1500;
+      (function () {
+        function step(now) {
+          if (t0 === null) t0 = now;
+          var el = now - t0;
+          var r = Math.min(1, el / MORPH);
+          var e = r < 0.5 ? 4 * r * r * r : 1 - Math.pow(-2 * r + 2, 3) / 2;
+          draw(1, e, el / 1000);
+          if (el < MORPH + 1300) acornAnim = requestAnimationFrame(step);
+          else { acornAnim = null; draw(1, 1); }
+        }
+        acornAnim = requestAnimationFrame(step);
+      })();
+      return;
+    }
+    var DUR = 1600;
+    (function () {
+      function step(now) {
+        if (t0 === null) t0 = now;
+        var r = Math.min(1, (now - t0) / DUR);
+        var e = 1 - Math.pow(1 - r, 3);
+        draw(e, 1);
+        if (r < 1) acornAnim = requestAnimationFrame(step); else acornAnim = null;
+      }
+      acornAnim = requestAnimationFrame(step);
+    })();
+  }
+
+  /* ---------- Results: Acorns-style Before / After chart (LS-47) ---------- */
+  function medianEndLabel(sim) {
+    var v = sim.median[sim.median.length - 1];
+    if (v >= 1000000) return "$" + (v / 1000000).toFixed(2).replace(/\.?0+$/, "") + "M";
+    if (v >= 1000) return "$" + Math.round(v / 1000).toLocaleString("en-US") + "k";
+    return "$" + Math.round(v);
+  }
+
   function renderChartExperience() {
     var existing = threadEl.querySelector(".g-chart-shell");
     if (existing) existing.remove();
     if (footEl) footEl.hidden = true;
     if (sheetEl) sheetEl.classList.add("is-results");
+    threadEl.innerHTML = "";
 
     var beforeSim = runSimulation("before");
     var afterSim = runSimulation("after");
@@ -1792,157 +2062,103 @@
 
     var shell = document.createElement("div");
     shell.className = "g-msg g-chart-shell";
-
-    var riskPills = buildBeforeRiskPills().map(function (t) {
-      return '<span class="g-risk-pill">' + t + '</span>';
-    }).join("");
+    var endAge = currentAge() + horizonYears();
 
     shell.innerHTML =
-      '<div class="g-acorn-frame">' +
-        '<div class="g-acorn-card">' +
-          '<div class="g-canvas-wrap"><canvas id="g-mc-canvas" aria-label="Monte Carlo portfolio illustration from age ' + currentAge() + ' through age ' + (currentAge() + horizonYears()) + '"></canvas></div>' +
-          '<div class="g-chart-legend" id="g-chart-legend" aria-hidden="true">' +
-            '<span class="g-leg-item"><span class="g-leg-swatch g-leg-swatch--green"></span>Healthy</span>' +
-            '<span class="g-leg-item"><span class="g-leg-swatch g-leg-swatch--red"></span>Failing</span>' +
-            '<span class="g-leg-item"><span class="g-leg-swatch g-leg-swatch--med"></span>Middle path</span>' +
-            '<span class="g-leg-item" id="g-leg-ghost" hidden><span class="g-leg-swatch g-leg-swatch--ghost"></span>Before range</span>' +
+      '<div class="g-acorn-card" id="g-acorn-card">' +
+        '<div class="g-ac-top">' +
+          '<div class="g-seg" id="g-ba-toggle" role="group" aria-label="Compare Before and After" hidden>' +
+            '<button type="button" class="g-seg-btn is-active" data-mode="before" aria-pressed="true">Before</button>' +
+            '<button type="button" class="g-seg-btn" data-mode="after" aria-pressed="false">After</button>' +
           '</div>' +
+          '<span class="g-ac-state" id="g-ac-state">Before a coordinated plan</span>' +
+        '</div>' +
+        '<p class="g-ac-num" id="g-ac-num">' + medianEndLabel(beforeSim) + '</p>' +
+        '<p class="g-ac-sub" id="g-ac-sub">Middle outcome at age ' + endAge + '</p>' +
+        '<div class="g-canvas-wrap"><canvas id="g-mc-canvas" role="img" aria-label="Illustration of possible portfolio paths from age ' + currentAge() + ' through age ' + endAge + '"></canvas></div>' +
+        '<div class="g-ac-legend" aria-hidden="true">' +
+          '<span class="g-ac-leg"><span class="g-ac-sw g-ac-sw--line"></span>Middle outcome</span>' +
+          '<span class="g-ac-leg"><span class="g-ac-sw g-ac-sw--band"></span>Range of outcomes</span>' +
+          '<span class="g-ac-leg" id="g-leg-ghost" hidden><span class="g-ac-sw g-ac-sw--ghost"></span>Before range</span>' +
         '</div>' +
       '</div>' +
-      '<div class="g-chart-meta">' +
-        '<h3 class="g-chart-title" id="g-chart-title">Before: uncoordinated status-quo path</h3>' +
-        '<span class="g-chart-counter" id="g-chart-counter">Age ' + currentAge() + ' · Year 0 of ' + horizonYears() + '</span>' +
-        '<div class="g-fee-badge" id="g-fee-badge" hidden>' + afterSim.feeInfo.label + '</div>' +
-      '</div>' +
-      '<div class="g-chart-controls">' +
-        '<div class="g-toggle" id="g-ba-toggle" hidden role="group" aria-label="Compare Before and After">' +
-          '<button type="button" class="g-toggle-btn" data-mode="before">Before</button>' +
-          '<button type="button" class="g-toggle-btn is-active" data-mode="after">After</button>' +
-        '</div>' +
-        '<button type="button" class="g-replay-btn" id="g-replay-btn">' +
-          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.8v4.4h4.4"/></svg>' +
-          '<span>Replay</span>' +
-        '</button>' +
-      '</div>' +
-      '<div class="g-callout" id="g-callout">' +
-        '<h4 class="g-callout-h" id="g-callout-h">Uncoordinated plan: wide spread, rising downside risk</h4>' +
-        '<div class="g-pills" id="g-callout-pills">' + riskPills + '</div>' +
-      '</div>' +
-      buildAfterOutcomesHTML(beforeSim, afterSim) +
-      '<button type="button" class="g-lime-cta" id="g-after-cta">See how coordinated planning tightens the range &rarr;</button>' +
-      (state.assetTier === "under-500k"
-        ? '<div class="g-first-book" id="g-first-book"><a class="g-first-book-btn" href="start-resources.html">Explore public retirement resources &rarr;</a></div>'
-        : '<div class="g-first-book" id="g-first-book">' +
-            '<a class="g-first-book-btn" id="g-first-book-cta" href="' + contactHref("30") + '">Choose a time to meet &rarr;</a>' +
-            '<p class="g-first-book-sub">Start with an introductory meeting to see if building your real plan with our team makes sense. &middot; No paperwork needed</p>' +
-          '</div>') +
-      '<div id="g-after-extras" hidden style="display:none;flex-direction:column;gap:0.9rem;"></div>' +
+      '<p class="g-caption">Simplified illustration only—not a personalized plan, projection, or promise of results. Modeled net of advisory fees using generic assumptions that may not hold; actual outcomes vary.</p>' +
+      '<div id="g-after-extras" class="g-after-extras" hidden></div>' +
       (incomeStepApplies() && state.incomeDone && state.income > 0
         ? '<p class="g-income-note" id="g-income-note">Working years assume income of about ' + fmtMoneyShort(state.income) + ' a year, with what you don&rsquo;t spend added to savings.</p>'
-        : '') +
-      '<p class="g-caption">Simplified illustration only—not a personalized plan, projection, or promise of results. Modeled net of advisory fees using generic assumptions that may not hold; actual outcomes vary.</p>';
+        : '');
 
     threadEl.appendChild(shell);
-    requestAnimationFrame(function () {
-      shell.scrollIntoView({ behavior: "auto", block: "start" });
-    });
+    threadEl.scrollTop = 0;
 
     var canvas = shell.querySelector("#g-mc-canvas");
-    var counterEl = shell.querySelector("#g-chart-counter");
-    var titleEl = shell.querySelector("#g-chart-title");
-    var feeBadgeEl = shell.querySelector("#g-fee-badge");
+    var card = shell.querySelector("#g-acorn-card");
+    var stateEl = shell.querySelector("#g-ac-state");
+    var numEl = shell.querySelector("#g-ac-num");
     var ghostLegEl = shell.querySelector("#g-leg-ghost");
     var toggleWrap = shell.querySelector("#g-ba-toggle");
-    var replayBtn = shell.querySelector("#g-replay-btn");
-    var calloutH = shell.querySelector("#g-callout-h");
-    var calloutPills = shell.querySelector("#g-callout-pills");
-    var afterCta = shell.querySelector("#g-after-cta");
-    var firstBook = shell.querySelector("#g-first-book");
     var afterExtras = shell.querySelector("#g-after-extras");
-    var afterOutcomes = shell.querySelector("#g-after-outcomes");
 
-    function showMode(mode, instant) {
-      var sandFromBefore = mode === "after" && state.chartMode === "before" && !instant && !REDUCE_MOTION;
+    function showMode(mode, instant, morph) {
       state.chartMode = mode;
       var sim = mode === "after" ? afterSim : beforeSim;
-      var thru = " through age " + (currentAge() + horizonYears());
-      titleEl.textContent = mode === "after"
-        ? "After: coordinated plan" + thru + " (net of fees)"
-        : "Before: uncoordinated plan" + thru;
-      feeBadgeEl.hidden = mode !== "after";
+      card.classList.toggle("is-after", mode === "after");
+      stateEl.textContent = mode === "after" ? "After a coordinated plan" : "Before a coordinated plan";
+      numEl.textContent = medianEndLabel(sim);
       ghostLegEl.hidden = mode !== "after";
-      if (afterOutcomes) afterOutcomes.hidden = mode !== "after";
-      if (mode === "after") {
-        calloutH.textContent = "Coordinated plan: tighter range, fewer paths failing";
-        calloutPills.innerHTML = afterTakeawayPills(afterSim.feeInfo.pct);
-      } else {
-        calloutH.textContent = "Uncoordinated plan: wide spread, rising downside risk";
-        calloutPills.innerHTML = riskPills;
-      }
-      toggleWrap.querySelectorAll(".g-toggle-btn").forEach(function (b) {
-        b.classList.toggle("is-active", b.dataset.mode === mode);
+      toggleWrap.querySelectorAll(".g-seg-btn").forEach(function (b) {
+        var on = b.dataset.mode === mode;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      renderMonteCarloChart(canvas, counterEl, sim, mode === "after" ? beforeSim : null, instant,
-        sandFromBefore ? { before: beforeSim } : null);
+      renderAcornsChart(canvas, sim, mode === "after" ? beforeSim : null, instant, morph ? beforeSim : null);
     }
 
-    requestAnimationFrame(function () {
-      showMode("before", false);
-    });
-
-    replayBtn.addEventListener("click", function () {
-      showMode(state.chartMode, false);
-    });
-
     toggleWrap.addEventListener("click", function (e) {
-      var btn = e.target.closest(".g-toggle-btn");
-      if (!btn) return;
-      showMode(btn.dataset.mode, false);
+      var btn = e.target.closest(".g-seg-btn");
+      if (!btn || btn.dataset.mode === state.chartMode) return;
+      showMode(btn.dataset.mode, false, false);
     });
 
-    afterCta.addEventListener("click", function () {
-      state.afterUnlocked = true;
-      afterCta.hidden = true;
-      if (firstBook) firstBook.hidden = true;
-      toggleWrap.hidden = false;
-      afterExtras.hidden = false;
-      afterExtras.style.display = "flex";
-      afterExtras.innerHTML =
-        buildPriorityFocusHTML() +
-        buildLeversHTML() +
-        buildTimingWindowHTML() +
-        buildBookingHTML();
-
-      var bookCard = afterExtras.querySelector("#g-book-card");
-      if (bookCard) {
-        var bookLink = bookCard.querySelector("#g-book-cta");
-        var fmtRow = bookCard.querySelector("#g-format-row");
-        bookCard.addEventListener("click", function (ev) {
-          var tb = ev.target.closest("[data-mtype]");
-          if (tb) {
-            state.meetingType = tb.dataset.mtype;
-            bookCard.querySelectorAll("[data-mtype]").forEach(function (x) {
-              x.classList.toggle("is-active", x === tb);
-            });
-            if (fmtRow) fmtRow.hidden = state.meetingType === "15";
-            if (bookLink) bookLink.href = contactHref();
-            return;
-          }
-          var fb = ev.target.closest("[data-format]");
-          if (!fb) return;
-          state.meetingFormat = fb.dataset.format;
-          bookCard.querySelectorAll("[data-format]").forEach(function (x) {
-            x.classList.toggle("is-active", x === fb);
-          });
-          if (bookLink) bookLink.href = contactHref();
-        });
+    chartCtl = {
+      revealAfter: function () {
+        if (state.afterUnlocked) return;
+        state.afterUnlocked = true;
+        toggleWrap.hidden = false;
+        afterExtras.hidden = false;
+        afterExtras.innerHTML = buildAfterOutcomesHTML(beforeSim, afterSim);
+        var ao = afterExtras.querySelector("#g-after-outcomes");
+        if (ao) ao.hidden = false;
+        showMode("after", false, true);
+        updateActionBar();
+        threadEl.scrollTo({ top: 0, behavior: REDUCE_MOTION ? "auto" : "smooth" });
       }
+    };
 
-      showMode("after", false);
-      requestAnimationFrame(function () {
-        threadEl.scrollTo({ top: Math.max(0, shell.offsetTop - 12), behavior: REDUCE_MOTION ? "auto" : "smooth" });
-      });
+    updateActionBar();
+    requestAnimationFrame(function () {
+      showMode("before", false, false);
+      threadEl.scrollTop = 0;
     });
+  }
+
+  /* LS-47: sticky bottom action bar. Questions: schedule only.
+     Results Before: "See the coordinated plan" (primary) + schedule (secondary).
+     Results After: schedule (primary). */
+  function updateActionBar() {
+    if (!barEl) return;
+    var results = state.inChart;
+    var showPlan = results && !state.afterUnlocked;
+    barPlanBtn.hidden = !showPlan;
+    barEl.classList.toggle("has-plan", showPlan);
+    barBookLink.href = contactHref("30");
+    barBookLink.classList.toggle("gab-btn--secondary", showPlan);
+    if (results && state.assetTier === "under-500k") {
+      barBookLink.href = "start-resources.html";
+      barBookLink.textContent = "Explore retirement resources";
+    } else {
+      barBookLink.textContent = "Schedule an introductory call";
+    }
   }
 
   /* ---------- Open / Minimize / Close ---------- */
