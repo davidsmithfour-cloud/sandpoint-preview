@@ -4447,3 +4447,139 @@ html.spw-intro-pending::before {
   outline: 3px solid #A5822F;
   outline-offset: 3px;
 }
+
+/* === LS-51: Restore the Admiralty Navy backgrounds used before Dec 31, 2026 === */
+:root {
+  --navy: #1B2836;
+  --navy-deep: #131B24;
+  --navy-light: #27374A;
+  --navy-text: #D6DEE6;
+  --gold-on-navy: #C6A04B;
+}
+.draft-gate { background: var(--navy-deep); color: #D8DFE6; border-bottom-color: rgba(198,160,75,.35); }
+.skip-link { background: var(--navy); color: #FFFFFF; }
+
+.ed-hero, .page-hero {
+  background: radial-gradient(ellipse at 70% 20%, var(--navy-light) 0%, var(--navy) 58%, var(--navy-deep) 100%);
+  color: #FCFCFA;
+}
+body .ed-hero h1, body .page-hero h1 { color: #FCFCFA; }
+.ed-hero h1::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin: 0 0 28px;
+  background: var(--gold-on-navy);
+}
+.ed-hero .ed-hero-sub, .ed-hero .ed-hero-meta, .page-hero p { color: var(--navy-text); }
+.ed-hero a.ed-hero-secondary {
+  background: transparent;
+  border-color: rgba(255,255,255,.9);
+  color: #FFFFFF;
+}
+.ed-hero a.ed-hero-secondary:hover {
+  background: rgba(255,255,255,.12);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+.ed-hero .intro-card {
+  background: #FFFFFF;
+  color: #1F2A1F;
+  border-color: #C6A04B;
+  box-shadow: 0 24px 60px rgba(0,0,0,.22);
+}
+.ed-hero .intro-card h2 { color: #1B2836; }
+.ed-hero .intro-alt-call a { color: #1B2836; }
+.ed-hero .intro-card h3 { color: #1B2836; }
+.intro-edit-btn { color: #1B2836; border-color: #1B2836; }
+.intro-field input:focus, .intro-field select:focus, .intro-field textarea:focus {
+  outline: 3px solid #1B2836;
+  border-color: #1B2836;
+}
+
+/* The previous blue site used olive only for the slim fiduciary strip. */
+.ed-facts { background: #283824; border-bottom-color: #283824; }
+.ed-facts .ed-facts-list, .ed-facts .ed-facts-list li { color: #FCFCFA; }
+
+.ed-section--olive {
+  background: var(--navy);
+  color: #FCFCFA;
+}
+body .ed-section--olive h2, body .ed-section--olive h3 { color: #FCFCFA; }
+body .ed-section--olive p, body .ed-section--olive .ed-lead { color: var(--navy-text) !important; }
+body .ed-section--olive .ed-founder-role { color: var(--gold-on-navy) !important; }
+body .ed-section--olive a:not(.ed-btn):not(.btn),
+body .ed-section--olive p a:not(.ed-btn):not(.btn) {
+  color: var(--gold-on-navy);
+  text-decoration-color: var(--gold-on-navy);
+}
+body .ed-section--olive a:not(.ed-btn):not(.btn):hover,
+body .ed-section--olive p a:not(.ed-btn):not(.btn):hover {
+  color: #FFFFFF;
+}
+body .ed-section--olive a.ed-btn--gold,
+body .ed-section--olive a.ed-btn--gold:hover { color: #FFFFFF !important; }
+body .ed-section--olive a.ed-btn--outline {
+  color: #FFFFFF !important;
+  border-color: rgba(255,255,255,.9);
+}
+body .ed-section--olive a.ed-btn--outline:hover {
+  background: rgba(255,255,255,.12);
+  border-color: #FFFFFF;
+}
+
+:is(.ed-hero, .page-hero, .ed-section--olive, .ed-facts) :is(a,button,input,select,textarea,summary):focus-visible {
+  outline: 3px solid var(--gold-on-navy);
+  outline-offset: 4px;
+}
+.ed-hero .intro-card :is(a,button,input,select,textarea,summary):focus-visible {
+  outline: 3px solid #1B2836;
+  outline-offset: 3px;
+}
+
+/* Harmonize links and dark controls on the light reading pages. */
+body main :is(.ed-section:not(.ed-section--olive), .ed-hero .intro-card) a:not(.btn):not(.ed-btn) {
+  color: var(--navy);
+  text-decoration-color: rgba(27,40,54,.45);
+}
+body main :is(.ed-section:not(.ed-section--olive), .ed-hero .intro-card) a:not(.btn):not(.ed-btn):hover { color: #283824; }
+body main :is(.ed-section:not(.ed-section--olive)) a.ed-btn--gold,
+body main :is(.ed-section:not(.ed-section--olive)) a.ed-btn--gold:hover { color: #FFFFFF !important; }
+body main :is(.ed-section:not(.ed-section--olive)) a.ed-btn--outline { color: var(--navy) !important; }
+.site-header .header-phone { color: var(--navy); }
+body .site-nav a:not([aria-current="page"]):hover { color: var(--navy); }
+body .site-nav a { color: var(--navy); }
+html body .site-footer a {
+  color: var(--navy) !important;
+  text-decoration-color: rgba(27,40,54,.4);
+}
+html body .site-footer a:hover { color: #283824 !important; }
+.ed-fee-table td { color: var(--navy); }
+.ed-btn--outline { color: var(--navy) !important; border-color: var(--navy); }
+.btn--primary { background: var(--navy) !important; border-color: var(--navy) !important; color: #FCFCFA !important; }
+.btn--primary:hover { background: var(--navy-deep) !important; border-color: var(--navy-deep) !important; }
+body main > .ed-section:not(.ed-section--olive) > .ed-wrap h2,
+body main > .ed-section:not(.ed-section--olive) .ed-steps h3 { color: var(--navy); }
+
+@media (max-width: 960px) {
+  .ed-hero h1::before { width: 44px; margin-bottom: 14px; }
+}
+
+/* Gold buttons keep their fill; dark labels improve readability. */
+html body :is(.ed-btn--gold,.intro-submit,.site-header .header-book),
+html body main .ed-section a.ed-btn--gold,
+html body .ed-section--olive a.ed-btn--gold {
+  color: #131B24 !important;
+}
+html body :is(.ed-btn--gold,.intro-submit,.site-header .header-book):hover,
+html body main .ed-section a.ed-btn--gold:hover,
+html body .ed-section--olive a.ed-btn--gold:hover {
+  background: #C6A04B;
+  border-color: #C6A04B;
+  color: #131B24 !important;
+}
+html body main a.ed-btn.ed-btn--gold,
+html body main a.ed-btn.ed-btn--gold:focus,
+html body main a.ed-btn.ed-btn--gold[data-cta] { color: #131B24 !important; }
+html body main a.ed-btn.ed-btn--gold:hover { color: #131B24 !important; }

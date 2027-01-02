@@ -459,3 +459,43 @@ html { -webkit-tap-highlight-color: transparent; }
   .res-next .cta-sub, .res-alt { text-align: left; }
 }
 .res-next + .cape-block, .cape-block { margin-top: 2.5rem; }
+
+/* === LS-51: Admiralty Navy for Plan Check follow-on pages === */
+.q-card { border-top-color: #1B2836; }
+.q-bar > span { background: #1B2836; }
+.q-kicker, .q-back, .q-foot a, .method summary, .res-h,
+.res-row dt, .res-num { color: #1B2836; }
+body.q-body main a:not(.q-btn):not(.btn):not(.ed-btn),
+.q-body .q-exit, .q-body .resource-list a { color: #1B2836; }
+.q-btn:not(.q-btn--ghost) {
+  background: #1B2836;
+  border-color: #1B2836;
+  color: #FFFFFF;
+  --btn-ledge: #131B24;
+}
+.q-btn:not(.q-btn--ghost):hover,
+.q-btn:not(.q-btn--ghost):active,
+.q-btn.is-pressed:not(.q-btn--ghost),
+.q-btn[aria-busy="true"]:not(.q-btn--ghost) {
+  background: #131B24;
+  border-color: #131B24;
+  color: #FFFFFF;
+}
+.q-btn--ghost { color: #1B2836; border-color: #1B2836; }
+.q-actions--dock .q-btn--ghost { border-color: transparent; }
+.q-btn--ghost:hover { color: #FFFFFF; background: #1B2836; border-color: #1B2836; }
+.q-actions--dock .q-btn--ghost:hover { color: #1B2836; background: transparent; border-color: transparent; }
+.q-opt.is-on, .q-opt[aria-checked="true"] {
+  background: #1B2836; border-color: #1B2836; color: #FFFFFF;
+}
+.q-input { border-color: #1B2836; }
+.q-check input { accent-color: #1B2836; }
+details.chart-reveal > summary {
+  background: #1B2836; border-color: #1B2836; color: #FFFFFF;
+}
+.contrib-beat { border-left-color: #1B2836; }
+.resource-list a:hover { border-color: #1B2836; }
+.q-body :is(a,button,input,select,textarea,summary):focus-visible {
+  outline: 3px solid #1B2836;
+  outline-offset: 3px;
+}

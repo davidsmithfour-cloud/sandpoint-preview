@@ -1542,3 +1542,56 @@
 @media (max-width: 380px) {
   .guide-sheet.is-results .g-after-extras { margin-top: 3.6rem; }
 }
+
+/* === LS-51: Admiralty Navy for Plan Check === */
+.guide-sheet { border-top-color: #C6A04B; }
+.guide-badge { background: #1B2836; color: #FFFFFF; }
+.guide-mark { background: #1B2836 !important; color: #E2C372 !important; }
+.guide-seg.is-done { background: #1B2836; }
+.guide-seg.is-now { background: #3D5570; }
+.guide-step-txt, .g-chart-counter, .g-fee-badge, .g-nav-card-tag { color: #1B2836; }
+.guide-progress-fill, .g-step-seg.is-done, .g-step-seg.is-active { background: #1B2836 !important; }
+.g-bubble--user, .g-chip.is-selected, .g-other-go,
+.g-min-btn, .guide-send, .g-first-book-btn,
+.guide-cta-primary, .guide-next-btn {
+  background: #1B2836;
+  color: #FFFFFF;
+}
+.g-chip.is-selected { border-color: #1B2836; }
+.g-other-go:hover, .g-min-btn:hover, .guide-send:hover,
+.g-first-book-btn:hover, .guide-cta-primary:hover, .guide-next-btn:hover {
+  background: #131B24;
+}
+.g-lime-cta { background: #1B2836 !important; color: #FFFFFF !important; }
+.g-lime-cta:hover { background: #131B24 !important; }
+.g-book-card { background: #1B2836 !important; color: #FFFFFF; border-top: 2px solid #C6A04B !important; }
+.g-book-card :is(a,button):focus-visible { outline: 3px solid #C6A04B; outline-offset: 3px; }
+.g-chip--other { color: #1B2836; }
+.g-chip--other.is-selected { color: #FFFFFF; }
+.g-chip:hover { border-color: #1B2836; background: #F2F4F7; }
+.g-chip.is-selected:hover { background: #131B24; border-color: #131B24; }
+.guide-opt:hover, .guide-opt.is-picked { border-color: #1B2836; background: #F2F4F7; }
+.g-other-input { border-color: #1B2836; }
+.g-nav-card { border-left-color: #1B2836; }
+.g-toggle-btn.is-active { background: #1B2836; }
+.g-timeline-list::before { background: #1B2836; }
+.g-acorn-card {
+  background:
+    linear-gradient(#FFFFFF,#FFFFFF) padding-box,
+    linear-gradient(135deg,#1B2836 0%,#9E7627 48%,#C8A24B 76%,#1B2836 100%) border-box !important;
+}
+.gab-btn:not(.gab-btn--book), .gab-btn--plan {
+  background: #1B2836;
+  border-color: #1B2836;
+  color: #FFFFFF;
+}
+.gab-btn--plan { box-shadow: 0 6px 16px rgba(27,40,54,.18); }
+.gab-btn--plan:hover { background: #131B24; border-color: #131B24; }
+.gab-btn--book.gab-btn--secondary:hover { border-color: #1B2836; }
+.guide-sheet a:not([class]) { color: #1B2836; }
+.gab-btn--book:not(.gab-btn--secondary) { color: #131B24; }
+.gab-btn--book:not(.gab-btn--secondary):hover {
+  background: #C6A04B;
+  border-color: #C6A04B;
+  color: #131B24;
+}
