@@ -4583,3 +4583,55 @@ html body main a.ed-btn.ed-btn--gold,
 html body main a.ed-btn.ed-btn--gold:focus,
 html body main a.ed-btn.ed-btn--gold[data-cta] { color: #131B24 !important; }
 html body main a.ed-btn.ed-btn--gold:hover { color: #131B24 !important; }
+
+/* === LS-48: Desktop hero recomposed (desktop only, >= 961px). Mobile untouched. === */
+@media (min-width: 961px) {
+  .ed-hero { padding: 0; position: relative; }
+  .ed-hero .ed-wrap { width: min(1220px, 100% - 48px); }
+  .ed-hero-grid {
+    grid-template-columns: minmax(0, 1fr) 500px;
+    grid-template-areas:
+      "copy form"
+      "art form";
+    grid-template-rows: auto auto;
+    gap: 0 72px;
+    align-items: start;
+    align-content: center;
+  }
+  .ed-hero-copy { grid-area: copy; align-self: end; padding: 40px 0 0; max-width: none; }
+  .ed-hero h1 { font-size: 5.6rem; line-height: 1.03; margin-bottom: 36px; }
+  .ed-hero-art {
+    grid-area: art;
+    align-self: start;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+    margin: 34px 0 0 0;
+    border-bottom: 1px solid rgba(198, 160, 75, 0.6);
+  }
+  .ed-hero-art picture { display: block; }
+  .ed-hero-cactus { height: 200px; margin: 0 0 0 28px; }
+  .ed-hero #hero-book { grid-area: form; align-self: center; padding: 44px 0; }
+  .ed-hero .intro-card {
+    border-radius: 3px;
+    box-shadow: none;
+    background: #F8F6F0;
+    border: 0;
+    border-top: 3px solid #C6A04B;
+  }
+  .ed-hero .intro-card h2 { text-wrap: balance; }
+
+  /* Inner pages: quiet gold rule above the page title, matching the home hero */
+  .page-hero { padding: 76px 0 80px; }
+  .page-hero h1::before {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 2px;
+    margin: 0 0 26px;
+    background: var(--gold-on-navy);
+  }
+}
+
+/* Facts strip: deep navy instead of leftover olive green */
+.ed-facts { background: #131B24; border-bottom-color: #131B24; }
