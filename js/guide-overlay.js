@@ -38,6 +38,7 @@
     meetingFormat: "video"
   };
 
+  var INITIAL_STATE = JSON.parse(JSON.stringify(state));
   var ALL_STEPS = ["age", "timeline", "assets", "spending", "income", "priority"];
   /* LS-35: optional income step, only for people who are not yet retired. */
   var INCOME_CHOICES = [
@@ -1458,6 +1459,8 @@
       '<div class="guide-actionbar" id="guide-actionbar">' +
         '<button type="button" class="gab-btn gab-btn--plan" id="g-after-cta" hidden>See how custom planning can improve plan outcomes</button>' +
         '<a class="gab-btn gab-btn--book" id="g-bar-book" href="contact.html#calendar">Schedule an introductory call</a>' +
+        '<button type="button" class="gab-btn gab-btn--restart" id="g-restart" hidden>Start over</button>' +
+        '<a class="gab-btn gab-btn--phone" id="g-weak-phone" href="tel:+15555555555" hidden></a>' +
       '</div>' +
       '<div class="guide-foot">' +
         '<form class="guide-form" id="guide-form" autocomplete="off">' +
@@ -1491,6 +1494,29 @@
     barPlanBtn.addEventListener("click", function () {
       if (chartCtl && chartCtl.revealAfter) chartCtl.revealAfter();
     });
+
+    var phoneEl = sheetEl.querySelector("#g-weak-phone");
+    var headerPhone = document.querySelector(".header-phone");
+    var phoneText = headerPhone ? headerPhone.textContent.trim() : "[PLACEHOLDER] (555) 555-5555";
+    if (headerPhone) phoneEl.setAttribute("href", headerPhone.getAttribute("href"));
+    phoneEl.setAttribute("aria-label", "Call " + phoneText);
+    var placeholder = "[PLACEHOLDER]";
+    var phoneLine = document.createElement("span");
+    phoneLine.className = "g-phone-line";
+    if (phoneText.indexOf(placeholder) === 0) {
+      var phLabel = document.createElement("span");
+      phLabel.className = "g-phone-placeholder";
+      phLabel.textContent = placeholder;
+      phoneEl.appendChild(phLabel);
+      phoneText = phoneText.slice(placeholder.length).trim();
+    }
+    var phonePrefix = document.createElement("span");
+    phonePrefix.className = "g-phone-prefix";
+    phonePrefix.appendChild(document.createTextNode("Call "));
+    phoneLine.appendChild(phonePrefix);
+    phoneLine.appendChild(document.createTextNode(phoneText));
+    phoneEl.appendChild(phoneLine);
+    sheetEl.querySelector("#g-restart").addEventListener("click", restartGuide);
 
     sheetEl.querySelector("#guide-min-btn").addEventListener("click", minimizeGuide);
     sheetEl.querySelector("#guide-close-btn").addEventListener("click", closeGuide);
@@ -2065,6 +2091,9 @@
     var endAge = currentAge() + horizonYears();
 
     shell.innerHTML =
+      (simOutcomes(afterSim).ranOutPct > 50
+        ? '<p class="g-weak-note" id="g-weak-note" hidden>This quick check can’t see your whole picture; your actual Social Security or other income could change the result. Talk with the team on an introductory call about the details. If it’s a fit, the team can later build a plan for you.</p>'
+        : '') +
       '<div class="g-acorn-card" id="g-acorn-card">' +
         '<div class="g-ac-top">' +
           '<div class="g-seg" id="g-ba-toggle" role="group" aria-label="Compare Before and After" hidden>' +
@@ -2098,9 +2127,13 @@
     var ghostLegEl = shell.querySelector("#g-leg-ghost");
     var toggleWrap = shell.querySelector("#g-ba-toggle");
     var afterExtras = shell.querySelector("#g-after-extras");
+    var weakNote = shell.querySelector("#g-weak-note");
 
     function showMode(mode, instant, morph) {
       state.chartMode = mode;
+      var showWeak = !!weakNote && mode === "after" && state.afterUnlocked;
+      if (weakNote) weakNote.hidden = !showWeak;
+      sheetEl.classList.toggle("is-weak", showWeak);
       var sim = mode === "after" ? afterSim : beforeSim;
       card.classList.toggle("is-after", mode === "after");
       stateEl.textContent = mode === "after" ? "After a coordinated plan" : "Before a coordinated plan";
@@ -2112,6 +2145,7 @@
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
       renderAcornsChart(canvas, sim, mode === "after" ? beforeSim : null, instant, morph ? beforeSim : null);
+      updateActionBar();
     }
 
     toggleWrap.addEventListener("click", function (e) {
@@ -2137,9 +2171,36 @@
 
     updateActionBar();
     requestAnimationFrame(function () {
+      if (!shell.isConnected || state.afterUnlocked) return;
       showMode("before", false, false);
       threadEl.scrollTop = 0;
     });
+  }
+
+  function restartGuide() {
+    if (acornAnim) { cancelAnimationFrame(acornAnim); acornAnim = null; }
+    if (activeAnim) { cancelAnimationFrame(activeAnim); activeAnim = null; }
+    var reset = JSON.parse(JSON.stringify(INITIAL_STATE));
+    reset.open = state.open;
+    reset.minimized = state.minimized;
+    Object.keys(state).forEach(function (key) { delete state[key]; });
+    Object.assign(state, reset);
+    chartCtl = null;
+    currentStepId = null;
+    threadEl.innerHTML = "";
+    factsEl.innerHTML = "";
+    factsEl.hidden = true;
+    if (inputEl) inputEl.value = "";
+    sheetEl.classList.remove("is-results", "is-weak");
+    renderNextStep();
+    updateActionBar();
+    var prompt = threadEl.querySelector(".g-prompt");
+    if (prompt) {
+      prompt.setAttribute("tabindex", "-1");
+      prompt.focus({ preventScroll: true });
+    }
+    threadEl.scrollTop = 0;
+    requestAnimationFrame(function () { threadEl.scrollTop = 0; });
   }
 
   /* LS-47: sticky bottom action bar. Questions: schedule only.
@@ -2149,11 +2210,15 @@
     if (!barEl) return;
     var results = state.inChart;
     var showPlan = results && !state.afterUnlocked;
+    var weak = results && state.afterUnlocked && state.chartMode === "after" && sheetEl.classList.contains("is-weak");
+    barEl.classList.toggle("is-weak", weak);
+    sheetEl.querySelector("#g-restart").hidden = !weak;
+    sheetEl.querySelector("#g-weak-phone").hidden = !weak;
     barPlanBtn.hidden = !showPlan;
     barEl.classList.toggle("has-plan", showPlan);
     barBookLink.href = contactHref("30");
     barBookLink.classList.toggle("gab-btn--secondary", showPlan);
-    if (results && state.assetTier === "under-500k") {
+    if (results && state.assetTier === "under-500k" && !weak) {
       barBookLink.href = "start-resources.html";
       barBookLink.textContent = "Explore retirement resources";
     } else {
