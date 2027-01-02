@@ -31,8 +31,22 @@
 <link rel="stylesheet" href="css/start.css?v=20270102d">
 <script src="js/questionnaire.js?v=20270102d" defer></script>
 <script src="js/buttons.js?v=20270102d" defer></script>
+<script>
+(function(){try{
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var replay=/(?:^|[?&])replay-loader=1(?:&|$)/.test(location.search);
+var seen=false;try{seen=sessionStorage.getItem("spw_saguaro_intro_v1")==="1";}catch(e){}
+if(!reduce&&(replay||!seen)){document.documentElement.classList.add("spw-intro-pending");}
+}catch(e){}})();
+</script>
 </head>
 <body class="q-body">
+<div class="spw-intro" id="spw-intro" hidden data-ver="20270102e" aria-hidden="true">
+  <video muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+  <button class="spw-intro-skip" type="button" aria-label="Skip intro">Skip</button>
+</div>
+<script src="js/saguaro-intro.js?v=20270102e"></script>
+
 <div class="draft-gate" role="note">Preview: not yet live. Pending registration.</div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="q-wrap q-head">
