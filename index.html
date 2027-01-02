@@ -8,8 +8,6 @@
     var replay = /[?&]replay-loader=1(?:&|$)/.test(location.search);
     var seen = false;
     try { seen = sessionStorage.getItem("spw_mc_loader_v1") === "1"; } catch (e) {}
-    var reduced = false;
-    try { reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     if (replay || !seen) document.documentElement.classList.add("spw-boot");
   } catch (e) {}
 })();
@@ -20,11 +18,11 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Sandpoint Private Wealth</title>
-<meta name="description" content="Retirement income and tax planning for people age 55 and older, from Sandpoint Private Wealth.">
-<link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=20261231b">
-<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261231b">
-<link rel="shortcut icon" href="images/favicon.ico?v=20261231b">
-<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=20261231b">
+<meta name="description" content="Fee-only retirement income and tax planning from Sandpoint Private Wealth in Scottsdale, Arizona.">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=20270102a">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20270102a">
+<link rel="shortcut icon" href="images/favicon.ico?v=20270102a">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=20270102a">
 <meta name="theme-color" content="#2C3922">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sandpoint Private Wealth">
@@ -32,7 +30,7 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
 <meta property="og:image" content="https://davidsmithfour-cloud.github.io/sandpoint-preview/images/og-card-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sandpoint Private Wealth business card, front and back. David B. Smith IV, Founder &amp; Wealth Advisor.">
+<meta property="og:image:alt" content="Sandpoint Private Wealth. David B. Smith IV, Founder &amp; Wealth Advisor.">
 <meta property="og:url" content="https://davidsmithfour-cloud.github.io/sandpoint-preview/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://davidsmithfour-cloud.github.io/sandpoint-preview/images/og-card-v3.png">
@@ -41,16 +39,13 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AtkinsonNext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=20261231b">
-<link rel="stylesheet" href="css/guide-overlay.css?v=20261231b">
-<script src="js/nav.js?v=20261231b" defer></script>
-<script src="js/editorial-mobile.js?v=20261231b" defer></script>
-<script src="js/guide-overlay.js?v=20261231b" defer></script>
-<script src="js/home-intake.js?v=20261231b" defer></script>
-<script src="js/contact-booking.js?v=20261231b" defer></script>
-<script src="js/buttons.js?v=20261231b" defer></script>
-<script src="js/fan-anim.js?v=20261231b" defer></script>
-<script src="js/mc-loader.js?v=20261231b" defer></script>
+<link rel="stylesheet" href="css/styles.css?v=20270102a">
+<link rel="stylesheet" href="css/guide-overlay.css?v=20270102a">
+<script src="js/nav.js?v=20270102a" defer></script>
+<script src="js/guide-overlay.js?v=20270102a" defer></script>
+<script src="js/contact-booking.js?v=20270102a" defer></script>
+<script src="js/buttons.js?v=20270102a" defer></script>
+<script src="js/mc-loader.js?v=20270102a" defer></script>
 </head>
 <body class="page-home">
 <div class="draft-gate" role="note">Preview: not yet live. Pending registration.</div>
@@ -58,31 +53,30 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html" aria-label="Sandpoint Private Wealth, home">
-      <img class="brand-logo" src="img/sandpoint-logo.svg?v=20261231b" alt="" width="1397" height="299">
+      <img class="brand-logo" src="img/sandpoint-logo.svg?v=20270102a" alt="" width="1397" height="299">
     </a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="nav-toggle-text">Menu</span></button>
-    <a class="header-phone" href="tel:+15555555555" aria-label="Call us: [PLACEHOLDER] (555) 555-5555"><span class="call-label">Call:&nbsp;</span><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a>
-    <a class="header-book" href="contact.html">Book a call</a>
+    <a class="header-phone" href="tel:+15555555555" aria-label="Call us: [PLACEHOLDER] (555) 555-5555"><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a>
+    <a class="header-book" href="contact.html#calendar">Schedule a call</a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
-<li><a href="index.html" aria-current="page">Home</a></li>
-<li><a href="who-we-help.html">Who We Help</a></li>
-<li><a href="why-advisor.html">Why an Advisor</a></li>
-<li><a href="services.html">Services</a></li>
-<li><a href="process.html">Our Process</a></li>
-<li><a href="about.html">About</a></li>
-<li><a href="contact.html">Contact / Schedule</a></li>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="who-we-help.html">Who We Help</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="process.html">Our Process</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact / Schedule</a></li>
         <li class="nav-phone-item"><a href="tel:+15555555555">Call <span class="ph">[PLACEHOLDER] (555) 555-5555</span></a></li>
       </ul>
     </nav>
   </div>
   <nav class="quick-nav" aria-label="Quick links">
     <ul>
-<li><a href="who-we-help.html">Who We Help</a></li>
-<li><a href="services.html">Services</a></li>
-<li><a href="process.html">Our Process</a></li>
-<li><a href="about.html">About</a></li>
-<li><a href="contact.html">Contact</a></li>
+      <li><a href="who-we-help.html">Who We Help</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="process.html">Our Process</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
 </header>
@@ -90,98 +84,147 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
 <div class="spw-loader" id="spw-loader" role="presentation" aria-label="Sandpoint Private Wealth intro">
   <div class="mc-stage"></div>
   <div class="spw-brand-reveal">
-    <img class="spw-br-logo" src="img/sandpoint-logo-white.svg?v=20261231b" alt="Sandpoint Private Wealth" width="1397" height="299">
+    <img class="spw-br-logo" src="img/sandpoint-logo-white.svg?v=20270102a" alt="Sandpoint Private Wealth" width="1397" height="299">
     <div class="spw-br-rule"></div>
   </div>
   <div class="spw-l-skip">Click or press any key to enter</div>
 </div>
-<section class="p2-hero" aria-labelledby="hero-h">
-  <div class="p2-wrap p2-hero-grid">
+<section class="ed-hero" aria-labelledby="hero-h">
+  <div class="ed-wrap ed-hero-grid">
     <div>
-      <h1 id="hero-h"><span class="h1-wide">Your savings deserve a custom plan.</span><span class="h1-narrow">Your savings deserve a custom plan.</span></h1>
-      <a class="p2-pill-lg" href="start.html" data-cta="plan-check-hero">2-Minute Plan Check: See where your plan stands &rarr;</a>
+      <h1 id="hero-h">Your savings deserve a custom plan.</h1>
+      <a class="ed-hero-secondary" href="start.html" data-cta="plan-check-hero">Take the 2-Minute Plan Check &rarr;</a>
     </div>
-    <div class="p2-connect" id="hero-book" aria-labelledby="hb-h">
-      <p class="p2-eyebrow">Ready to talk?</p>
-      <h2 id="hb-h">Two ways to connect with the team</h2>
-      <ul class="p2-c-list" aria-label="Two ways to connect with the team">
-        <li><a class="p2-c-pill" href="contact.html?type=30#calendar"><span class="p2-c-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Introductory meeting</span></span><span aria-hidden="true">&rsaquo;</span></a></li>
-        <li><a class="p2-c-pill" href="contact.html#callback"><span class="p2-c-left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6Z"/></svg><span>Ask the team to call you</span></span><span aria-hidden="true">&rsaquo;</span></a></li>
-      </ul>
-      <p class="p2-c-note">An introductory conversation to get acquainted, hear what&rsquo;s on your mind, and see if we&rsquo;re a good fit. No paperwork needed &mdash; spouse welcome.</p>
+    <div id="hero-book">
+      <div class="intro-card" data-intro-card>
+  <form data-intro-form novalidate>
+    <h2>Schedule an introductory call</h2>
+    <p class="intro-card-sub">Leave your details and the team will reach out to set up a brief introductory call. No preparation needed.</p>
+    <p class="intro-error" data-form-error role="alert" hidden></p>
+    <div class="intro-field">
+      <label for="home-name">Your name <span class="req" aria-hidden="true">*</span></label>
+      <input id="home-name" name="name" type="text" autocomplete="name" required>
+    </div>
+    <div class="intro-row-2">
+      <div class="intro-field">
+        <label for="home-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
+        <input id="home-phone" name="phone" type="tel" autocomplete="tel" required>
+      </div>
+      <div class="intro-field">
+        <label for="home-email">Email address <span class="req" aria-hidden="true">*</span></label>
+        <input id="home-email" name="email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div class="intro-field">
+      <label for="home-time">Preferred time to reach you</label>
+      <select id="home-time" name="preferred_time">
+        <option value="morning">Morning</option>
+        <option value="afternoon">Afternoon</option>
+        <option value="evening">Evening</option>
+      </select>
+    </div>
+    <div class="intro-field">
+      <label for="home-note">Anything you would like us to know (optional)</label>
+      <textarea id="home-note" name="note" rows="2"></textarea>
+      <span class="intro-hint">Please do not include account numbers or Social Security numbers.</span>
+    </div>
+    <button class="intro-submit" type="submit">Schedule an introductory call</button>
+    <p class="intro-alt-call">Prefer to call now? <a href="tel:+15555555555"><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a></p>
+  </form>
+  <div class="intro-confirm" data-intro-confirm hidden>
+    <p class="intro-confirm-badge">Preview: form not yet connected</p>
+    <h3>Thank you, <span data-c-name></span>.</h3>
+    <p>The team will reach out during your preferred time to set up your introductory call.</p>
+    <dl>
+      <dt>Phone</dt><dd data-c-phone></dd>
+      <dt>Email</dt><dd data-c-email></dd>
+      <dt>Preferred time</dt><dd data-c-time></dd>
+      <dt data-c-note-wrap hidden>Note</dt><dd data-c-note></dd>
+    </dl>
+    <button class="intro-edit-btn" type="button" data-intro-edit>Edit details</button>
+  </div>
+</div>
     </div>
   </div>
 </section>
-<div class="p2-ribbon" role="note">
-  <div class="p2-wrap p2-ribbon-row">
-    <span>Independent Fee-Only Fiduciary</span>
-    <span>No Commissions or Proprietary Products</span>
-    <span>Scottsdale, Arizona</span>
+<div class="ed-facts" role="note">
+  <div class="ed-wrap">
+    <ul class="ed-facts-list">
+      <li>Fee-only fiduciary</li>
+      <li>No commissions or proprietary products</li>
+      <li>Scottsdale, Arizona &amp; nationwide</li>
+    </ul>
   </div>
 </div>
 
-<section class="p2-focal" id="plan-check" aria-labelledby="pc-h">
-  <div class="p2-wrap">
-    <p class="p2-eyebrow">2-Minute Plan Check</p>
-    <h2 class="p2-h2" id="pc-h">See where your plan stands</h2>
-    <p class="p2-sub">A brief self-check before we talk. No login or email needed.</p>
-    <div class="p2-focal-card">
-      <svg viewBox="0 0 140 82" width="140" height="82" aria-hidden="true">
-        <path d="M14 72a56 56 0 0 1 112 0" fill="none" stroke="#D4D6CE" stroke-width="11" stroke-linecap="round"/>
-        <path d="M14 72a56 56 0 0 1 112 0" fill="none" stroke="#9E7728" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100"/>
-        <path d="M70 72 95 36" stroke="#283824" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="70" cy="72" r="6" fill="#131714"/>
-      </svg>
-      <a class="p2-pill-lg" href="start.html" data-cta="plan-check-focal">Start 2-Minute Plan Check &rarr;</a>
-    </div>
-  </div>
-</section>
-
-<section class="p2-fees" id="fiduciary" aria-labelledby="fid-h">
-  <div class="p2-wrap">
-    <p class="p2-eyebrow">How we serve you</p>
-    <h2 class="p2-h2" id="fid-h">Fiduciary standard. Transparent fees.</h2>
-    <p class="p2-sub">Fee-only. No commissions, no proprietary products, no third-party payments.</p>
-    <div class="p2-fee-card">
-      <table class="p2-fee-tbl">
-        <caption class="visually-hidden">Tiered annual advisory fee by assets</caption>
-        <thead><tr><th scope="col">Assets under management</th><th scope="col">Annual fee</th></tr></thead>
-        <tbody>
-          <tr><td>First $2 million</td><td class="p2-fee-rate">0.75%</td></tr>
-          <tr><td>$2 million to $5 million</td><td class="p2-fee-rate">0.60%</td></tr>
-          <tr><td>Above $5 million</td><td class="p2-fee-rate">0.40%</td></tr>
-        </tbody>
-      </table>
-      <p class="p2-fee-ex"><strong>Example:</strong> For a $3 million household, $2M &times; 0.75% ($15,000) + $1M &times; 0.60% ($6,000) = <strong>$21,000/year (0.70% blended)</strong>, billed quarterly in advance.</p>
-      <p class="p2-fee-meta">Account minimum: $500,000 <span class="ph">[PLACEHOLDER: confirm billing &amp; minimum wording]</span> &middot; Full details in Form ADV Part 2A <span class="ph">[PLACEHOLDER: pending registration]</span>.</p>
-    </div>
-  </div>
-</section>
-
-<section class="p2-founder" id="founder-preview" aria-labelledby="fnd-h">
-  <div class="p2-wrap p2-founder-grid">
+<section class="ed-section ed-section--first" id="process-overview" aria-labelledby="proc-h">
+  <div class="ed-wrap ed-split">
     <div>
-      <p class="p2-eyebrow">About the founder</p>
-      <h2 class="p2-f-name" id="fnd-h">David B. Smith IV</h2>
-      <p class="p2-f-role">Founder &amp; Wealth Advisor</p>
-      <p class="p2-f-bio">Dave founded Sandpoint Private Wealth in Scottsdale, Arizona, after serving ten years as a U.S. Navy Reserve Lieutenant, graduating from the U.S. Merchant Marine Academy at Kings Point, working in safety-critical maritime operations for Evergreen, and advising at Charles Schwab and Beacon Pointe. Passed all three levels of the CFA Program.</p>
-      <p class="p2-f-disc">Dave&rsquo;s military service and education are stated as personal history. Sandpoint Private Wealth is not affiliated with or endorsed by the U.S. Navy, Department of Defense, USMMA, Evergreen, Charles Schwab, or Beacon Pointe. <span class="ph">[PLACEHOLDER: compliance to confirm wording]</span></p>
-      <a class="p2-f-link" href="about.html">Read full bio &rarr;</a>
+      <h2 class="ed-h2" id="proc-h">Three simple steps.</h2>
+      <p class="ed-lead">We start by getting to know you, then build around your actual goals.</p>
+      <p><a class="text-link" href="process.html">See how our process works &rarr;</a></p>
     </div>
-    <div class="p2-f-photo">
-      <img src="images/dave-portrait.jpg?v=20261231b" alt="David B. Smith IV, Founder &amp; Wealth Advisor" width="800" height="1000">
+    <ol class="ed-steps">
+      <li>
+        <span class="ed-step-num">01</span>
+        <div>
+          <h3>Introductory call</h3>
+          <p>A brief conversation to get to know each other and hear what is on your mind. No preparation or paperwork needed.</p>
+        </div>
+      </li>
+      <li>
+        <span class="ed-step-num">02</span>
+        <div>
+          <h3>Planning meeting</h3>
+          <p>After you share your financial information, the team shows how a plan tailored to your goals could work across income, taxes, Social Security, Medicare, estate coordination, and investments.</p>
+        </div>
+      </li>
+      <li>
+        <span class="ed-step-num">03</span>
+        <div>
+          <h3>Implementation and check-ins</h3>
+          <p>Once you are ready, the team puts the plan in place and meets with you regularly to adjust as markets, tax rules, and life change.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="ed-section ed-section--stone" id="fees-overview" aria-labelledby="fees-h">
+  <div class="ed-wrap ed-split">
+    <div>
+      <h2 class="ed-h2" id="fees-h">Clear, fee-only pricing.</h2>
+      <p class="ed-lead">Paid only by our clients. No commissions, no product sales, and no hidden layers.</p>
+      <p><a class="text-link" href="services.html">Explore our services &rarr;</a></p>
+    </div>
+    <div>
+      <div id="fees">
+  <table class="ed-fee-table">
+    <caption class="visually-hidden">Tiered annual advisory fee by assets</caption>
+    <thead><tr><th scope="col">Assets</th><th scope="col" style="text-align:right">Annual fee</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Up to $2 million</th><td>0.75%</td></tr>
+      <tr><th scope="row">$2 million to $5 million</th><td>0.60%</td></tr>
+      <tr><th scope="row">Over $5 million</th><td>0.40%</td></tr>
+    </tbody>
+  </table>
+  <p class="ed-fee-note"><strong>Example:</strong> On a $3 million account, the annual fee is $21,000 (0.70% blended), or $5,250 per quarter.</p>
+  <p class="ed-fee-note">Fees are tiered, billed quarterly in advance, with a $500,000 minimum. <span class="ph">[PLACEHOLDER: quarterly calculation and refund details; counsel to confirm]</span> Full fee details appear in Form ADV Part 2A. <span class="ph">[PLACEHOLDER: link]</span></p>
+</div>
     </div>
   </div>
 </section>
 
-<section class="p2-cta-wrap" id="cta" aria-labelledby="cta-h">
-  <div class="p2-wrap">
-    <div class="p2-cta-card">
-      <div>
-        <h2 id="cta-h">Let&rsquo;s talk about your retirement and taxes</h2>
-        <p>Start with an introductory conversation about your goals and questions. The team will listen first.</p>
-      </div>
-      <a class="p2-pill-lg" href="contact.html#calendar">Connect with the team &rarr;</a>
+<section class="ed-section ed-section--olive" id="founder-preview" aria-labelledby="fnd-h">
+  <div class="ed-wrap ed-founder-grid">
+    <figure class="ed-founder-photo">
+      <img src="images/dave-portrait.jpg?v=20270102a" width="760" height="950" alt="David B. Smith IV, Founder &amp; Wealth Advisor">
+    </figure>
+    <div>
+      <h2 class="ed-founder-name" id="fnd-h">David B. Smith IV</h2>
+      <p class="ed-founder-role">Founder &amp; Wealth Advisor</p>
+      <p>U.S. Merchant Marine Academy graduate and former Navy Reserve Lieutenant, with finance experience at Charles Schwab and Beacon Pointe. Passed all three levels of the CFA Program.</p>
+      <p style="margin-top:20px"><a href="about.html">Read the full background &rarr;</a></p>
     </div>
   </div>
 </section>
@@ -191,8 +234,9 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
   <div class="container">
     <div class="footer-grid">
       <div>
-        <p class="footer-wordmark"><img class="footer-logo" src="img/sandpoint-logo.svg?v=20261231b" alt="Sandpoint Private Wealth" width="1397" height="299"></p>
-        <p>Phone: <a href="tel:+15555555555"><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a><br>
+        <p class="footer-wordmark"><img class="footer-logo" src="img/sandpoint-logo.svg?v=20270102a" alt="Sandpoint Private Wealth" width="1397" height="299"></p>
+        <p>David B. Smith IV, Founder &amp; Wealth Advisor<br>
+        Phone: <a href="tel:+15555555555"><span class="ph">[PLACEHOLDER] (555) 555-5555</span></a><br>
         Email: <span class="ph">[PLACEHOLDER: email]</span><br>
         Website: <span class="ph">[PLACEHOLDER: domain]</span><br>
         <span class="ph">[PLACEHOLDER] office address</span></p>
@@ -200,12 +244,13 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
       <div>
         <h2>Explore</h2>
         <ul class="footer-links">
-          <li><a href="why-advisor.html">Why an Advisor</a></li>
+          <li><a href="who-we-help.html">Who We Help</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="process.html">Our Process</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a href="start.html">See where your plan stands</a></li>
-          <li><a href="contact.html">Contact / Schedule</a></li>
+          <li><a href="why-advisor.html">Why an Advisor</a></li>
+          <li><a href="start.html">2-Minute Plan Check</a></li>
+          <li><a href="contact.html#calendar">Contact / Schedule</a></li>
         </ul>
       </div>
       <div>
@@ -220,11 +265,11 @@ html.spw-boot, html.spw-boot body { background: #1B2515; }
       </div>
     </div>
     <div class="disclosures">
-      <p><strong>[DRAFT — compliance review]</strong></p>
-      <p class="ph-block"><strong>[PLACEHOLDER — use only after registration is effective]</strong><br>Sandpoint Private Wealth is a registered investment adviser. [PLACEHOLDER: state/SEC registration] Registration does not imply a certain level of skill or training.</p>
-      <p>More information about the firm, including its services, fees and conflicts of interest, will be available in its Form ADV Part 2A and Form CRS. <span class="ph">[PLACEHOLDER — use only after registration is effective]</span></p>
-      <p>This website is for general informational purposes only. It is not individualized investment, legal or tax advice and is not an offer to provide advisory services in any jurisdiction where the firm is not registered or exempt. <span class="ph">[PLACEHOLDER — use only after registration is effective]</span> Investing involves risk, including the possible loss of principal. We do not provide legal advice or tax-preparation services unless stated in a written agreement. <span class="ph">[PLACEHOLDER: confirm wording]</span></p>
-      <p class="copyright">&copy; 2026 Sandpoint Private Wealth. All rights reserved.</p>
+      <p><strong>[DRAFT &mdash; compliance review]</strong></p>
+      <p class="ph-block"><strong>[PLACEHOLDER &mdash; use only after registration is effective]</strong><br>Sandpoint Private Wealth is a registered investment adviser. [PLACEHOLDER: state/SEC registration] Registration does not imply a certain level of skill or training.</p>
+      <p>More information about the firm, including its services, fees and conflicts of interest, will be available in its Form ADV Part 2A and Form CRS. <span class="ph">[PLACEHOLDER &mdash; use only after registration is effective]</span></p>
+      <p>This website is for general informational purposes only. It is not individualized investment, legal or tax advice and is not an offer to provide advisory services in any jurisdiction where the firm is not registered or exempt. <span class="ph">[PLACEHOLDER &mdash; use only after registration is effective]</span> Investing involves risk, including the possible loss of principal. We do not provide legal advice or tax-preparation services unless stated in a written agreement. <span class="ph">[PLACEHOLDER: confirm wording]</span></p>
+      <p class="copyright">&copy; 2027 Sandpoint Private Wealth. All rights reserved.</p>
     </div>
   </div>
 </footer>
