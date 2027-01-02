@@ -1456,7 +1456,7 @@
       '</div>' +
       '<div class="guide-thread" id="guide-thread" aria-live="polite"></div>' +
       '<div class="guide-actionbar" id="guide-actionbar">' +
-        '<button type="button" class="gab-btn gab-btn--plan" id="g-after-cta" hidden>See the plan</button>' +
+        '<button type="button" class="gab-btn gab-btn--plan" id="g-after-cta" hidden>See how custom planning can improve plan outcomes</button>' +
         '<a class="gab-btn gab-btn--book" id="g-bar-book" href="contact.html#calendar">Schedule an introductory call</a>' +
       '</div>' +
       '<div class="guide-foot">' +
@@ -2143,7 +2143,7 @@
   }
 
   /* LS-47: sticky bottom action bar. Questions: schedule only.
-     Results Before: "See the coordinated plan" (primary) + schedule (secondary).
+     Results Before: "See how custom planning can improve plan outcomes" (primary) + schedule (secondary).
      Results After: schedule (primary). */
   function updateActionBar() {
     if (!barEl) return;
