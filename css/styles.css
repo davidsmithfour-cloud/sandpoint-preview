@@ -4394,12 +4394,12 @@ body {
   .ed-hero-cactus {
     width: 100%;
     height: auto;
-    max-height: 160px;
+    max-height: 110px;
     object-fit: contain;
   }
 }
 @media (max-width: 380px) {
-  .ed-hero-cactus { max-height: 110px; }
+  .ed-hero-cactus { max-height: 80px; }
 }
 
 html.spw-intro-pending::before {
@@ -4610,7 +4610,7 @@ html body main a.ed-btn.ed-btn--gold:hover { color: #131B24 !important; }
     border-bottom: 1px solid rgba(198, 160, 75, 0.6);
   }
   .ed-hero-art picture { display: block; }
-  .ed-hero-cactus { height: 200px; margin: 0 0 0 28px; }
+  .ed-hero-cactus { height: 140px; margin: 0 0 0 28px; }
   .ed-hero #hero-book { grid-area: form; align-self: center; padding: 44px 0; }
   .ed-hero .intro-card {
     border-radius: 3px;

@@ -1595,3 +1595,50 @@
   border-color: #C6A04B;
   color: #131B24;
 }
+
+/* Larger Plan Check action buttons for the longer plan label.
+   84px CSS = about 59px on screen at html{zoom:0.7}. */
+.guide-sheet .guide-actionbar,
+.guide-sheet .guide-actionbar.has-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.guide-sheet .guide-actionbar .gab-btn {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 84px;
+  height: auto;
+  padding: 12px 16px;
+  font-size: 1.4375rem;
+  line-height: 1.22;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  border-radius: 24px;
+}
+
+@media (max-width: 380px), (max-height: 680px) and (max-width: 979px) {
+  .guide-sheet .guide-actionbar {
+    padding-top: 0.55rem;
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+}
+
+/* Keep the chart and its caption visible above the larger buttons on small phones. */
+@media (max-width: 380px) {
+  .guide-sheet.is-results .g-canvas-wrap { height: 120px; }
+}
+@media (max-width: 340px) {
+  .guide-sheet .guide-actionbar { padding-left: 10px; padding-right: 10px; }
+  .guide-sheet .guide-actionbar .gab-btn {
+    padding: 10px 10px;
+    font-size: 1.375rem;
+  }
+  .guide-sheet.is-results .g-canvas-wrap { height: 104px; }
+}
