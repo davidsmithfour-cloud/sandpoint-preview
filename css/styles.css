@@ -4376,3 +4376,74 @@ body {
   .ed-hero-still { display: block; }
   .ed-hero-motion { display: none; }
 }
+
+/* === LS-45e: static finished cactus + opening flip-book intro === */
+.ed-hero-art picture { display: block; }
+.ed-hero-cactus {
+  display: block;
+  width: auto;
+  height: 460px;
+  max-width: 100%;
+  margin: 0 auto;
+  background: transparent;
+}
+.ed-hero-art { align-self: center; }
+.ed-hero-copy { align-self: center; padding-top: 0; }
+
+@media (max-width: 960px) {
+  .ed-hero-cactus {
+    width: 100%;
+    height: auto;
+    max-height: 230px;
+    object-fit: contain;
+  }
+}
+@media (max-width: 380px) {
+  .ed-hero-cactus { max-height: 150px; }
+}
+
+html.spw-intro-pending::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #FCFCFA;
+  z-index: 9998;
+}
+.spw-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #FCFCFA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+.spw-intro[hidden] { display: none; }
+.spw-intro.is-leaving { opacity: 0; pointer-events: none; }
+.spw-intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FCFCFA;
+}
+.spw-intro-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  min-width: 88px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1px solid #38462F;
+  border-radius: 999px;
+  background: rgba(252, 252, 250, 0.92);
+  color: #1B2A41;
+  font: 600 1.15rem/1.2 "Atkinson Next", Inter, sans-serif;
+  cursor: pointer;
+  z-index: 2;
+}
+.spw-intro-skip:focus-visible {
+  outline: 3px solid #A5822F;
+  outline-offset: 3px;
+}
